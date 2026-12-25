@@ -538,7 +538,7 @@ a {
 }
 
 .template-card.is-favorite .template-art {
-  box-shadow: 0 0 0 1.5px #e378ff88, 0 18px 42px #9c4dff33;
+  box-shadow: 0 0 0 1.5px #ff79c6aa, 0 18px 42px #9c4dff38;
 }
 
 .template-art {
@@ -636,30 +636,39 @@ a {
 }
 
 .fav-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid #ffffff2b;
-  background: #090a1288;
+  border: 1px solid #ffffff38;
+  background: #090a12b8;
   backdrop-filter: blur(10px);
   color: #f5f3ff;
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform .2s, background .2s, border-color .2s, color .2s;
+  transition: transform .2s, background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+
+.fav-btn-corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 15;
 }
 
 .fav-btn:hover {
   transform: scale(1.08);
   border-color: #ff79c6;
+  color: #ff9ad6;
 }
 
 .fav-btn.active {
-  background: #ff4da633;
+  background: #ff4da644;
   border-color: #ff79c6;
   color: #ff8ad1;
-  box-shadow: 0 0 18px #ff4da655;
+  box-shadow: 0 0 20px #ff4da666;
 }
 
 .art-decoration {
@@ -670,6 +679,7 @@ a {
   opacity: .85;
   filter: drop-shadow(0 10px 20px #00000044);
   transition: transform .4s;
+  z-index: 1;
 }
 
 .template-art:hover .art-decoration {
@@ -679,6 +689,8 @@ a {
 .art-content {
   margin-top: auto;
   padding-bottom: 12px;
+  position: relative;
+  z-index: 2;
 }
 
 .art-content small {

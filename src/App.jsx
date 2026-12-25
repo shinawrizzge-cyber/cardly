@@ -371,25 +371,29 @@ function buildInitialCards() {
   const existing = readStorageArray(STORAGE_KEYS.cards);
   if (existing.length > 0) return existing;
 
-  // Backward-compatibility check for any earlier CARDLY keys without overwriting existing data
   try {
     for (let i = 0; i < localStorage.length; i += 1) {
       const k = localStorage.key(i);
-      if (k && k !== STORAGE_KEYS.cards && k.toLowerCase().includes("cardly") && k.toLowerCase().includes("card")) {
+      if (
+        k &&
+        k !== STORAGE_KEYS.cards &&
+        k.toLowerCase().includes("cardly") &&
+        k.toLowerCase().includes("card")
+      ) {
         const parsed = JSON.parse(localStorage.getItem(k) || "null");
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     }
   } catch {
-    // ignore storage scan issues
+    // ignore
   }
   return [];
 }
 
 export default function App() {
   const [lang, setLang] = useState(readStorageLang);
-  const [galleryFilter, setGalleryFilter] = useState("all"); // "all" | "favorites"
-  const [myCardsFilter, setMyCardsFilter] = useState("all"); // "all" | "favorites"
+  const [galleryFilter, setGalleryFilter] = useState("all");
+  const [myCardsFilter, setMyCardsFilter] = useState("all");
 
   const [favoriteTemplateIds, setFavoriteTemplateIds] = useState(() =>
     readStorageArray(STORAGE_KEYS.favoriteTemplates)
@@ -417,6 +421,7 @@ export default function App() {
 
   const [toast, setToast] = useState("");
   const previewRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   const t = I18N[lang];
 
@@ -452,10 +457,16 @@ export default function App() {
     }
   }, [savedCards]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const showToast = (msg) => {
     setToast(msg);
-    window.clearTimeout(showToast._timer);
-    showToast._timer = window.setTimeout(() => setToast(""), 2600);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
   };
 
   const toggleTemplateFavorite = (templateId, e) => {
@@ -812,18 +823,19 @@ export default function App() {
                     className={`template-card ${isFav ? "is-favorite" : ""}`}
                   >
                     <div className={`template-art ${tpl.palette}`}>
+                      <button
+                        type="button"
+                        className={`fav-btn fav-btn-corner ${isFav ? "active" : ""}`}
+                        aria-pressed={isFav}
+                        aria-label={isFav ? t.favRemove : t.favAdd}
+                        title={isFav ? t.favRemove : t.favAdd}
+                        onClick={(e) => toggleTemplateFavorite(tpl.id, e)}
+                      >
+                        {isFav ? "♥" : "♡"}
+                      </button>
+
                       <div className="art-top">
                         <span className="art-tag">{tpl.tag}</span>
-                        <button
-                          type="button"
-                          className={`fav-btn ${isFav ? "active" : ""}`}
-                          aria-pressed={isFav}
-                          aria-label={isFav ? t.favRemove : t.favAdd}
-                          title={isFav ? t.favRemove : t.favAdd}
-                          onClick={(e) => toggleTemplateFavorite(tpl.id, e)}
-                        >
-                          {isFav ? "♥" : "♡"}
-                        </button>
                       </div>
 
                       <div className="art-decoration">{tpl.symbol}</div>
@@ -996,9 +1008,7 @@ export default function App() {
           {visibleSavedCards.length === 0 ? (
             <div className="empty-state">
               <div className="empty-heart">♡</div>
-              <p>
-                {myCardsFilter === "favorites" ? t.myCardsFavEmpty : t.myCardsEmpty}
-              </p>
+              <p>{myCardsFilter === "favorites" ? t.myCardsFavEmpty : t.myCardsEmpty}</p>
             </div>
           ) : (
             <div className="cards-grid">
@@ -1010,18 +1020,19 @@ export default function App() {
                     className={`template-card ${isCardFav ? "is-favorite" : ""}`}
                   >
                     <div className={`template-art ${card.palette} font-${card.font || "editorial"}`}>
+                      <button
+                        type="button"
+                        className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`}
+                        aria-pressed={isCardFav}
+                        aria-label={isCardFav ? t.favRemove : t.favAdd}
+                        title={isCardFav ? t.favRemove : t.favAdd}
+                        onClick={(e) => toggleCardFavorite(card.id, e)}
+                      >
+                        {isCardFav ? "♥" : "♡"}
+                      </button>
+
                       <div className="art-top">
                         <span className="art-tag">{card.tag || "CUSTOM"}</span>
-                        <button
-                          type="button"
-                          className={`fav-btn ${isCardFav ? "active" : ""}`}
-                          aria-pressed={isCardFav}
-                          aria-label={isCardFav ? t.favRemove : t.favAdd}
-                          title={isCardFav ? t.favRemove : t.favAdd}
-                          onClick={(e) => toggleCardFavorite(card.id, e)}
-                        >
-                          {isCardFav ? "♥" : "♡"}
-                        </button>
                       </div>
 
                       <div className="art-decoration">{card.symbol || "✦"}</div>
