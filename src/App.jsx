@@ -6,7 +6,149 @@ const STORAGE_KEYS = {
   favoriteTemplates: "cardly_favorite_templates_v1",
   favoriteCards: "cardly_favorite_cards_v1",
   lang: "cardly_lang_v1",
+  theme: "cardly_theme_v1",
 };
+
+const THEME_PRESETS = {
+  dark: {
+    id: "dark",
+    mode: "dark",
+    label: { KZ: "Dark Mode", RU: "Dark Mode", EN: "Dark Mode" },
+    colors: {
+      primary: "#8950ed",
+      secondary: "#777bff",
+      accent: "#d49aff",
+      background: "#090a12",
+      surface: "#111220",
+      text: "#f5f3ff",
+      button: "#a36cff",
+    },
+  },
+  light: {
+    id: "light",
+    mode: "light",
+    label: { KZ: "Light Mode", RU: "Light Mode", EN: "Light Mode" },
+    colors: {
+      primary: "#6d3be0",
+      secondary: "#4f68f5",
+      accent: "#9b4dff",
+      background: "#f6f5fc",
+      surface: "#ffffff",
+      text: "#151326",
+      button: "#6d3be0",
+    },
+  },
+  violetDream: {
+    id: "violetDream",
+    mode: "dark",
+    label: { KZ: "Violet Dream", RU: "Violet Dream", EN: "Violet Dream" },
+    colors: {
+      primary: "#a855f7",
+      secondary: "#c084fc",
+      accent: "#f0abfc",
+      background: "#0d0718",
+      surface: "#19102c",
+      text: "#faf5ff",
+      button: "#a855f7",
+    },
+  },
+  oceanBlue: {
+    id: "oceanBlue",
+    mode: "dark",
+    label: { KZ: "Ocean Blue", RU: "Ocean Blue", EN: "Ocean Blue" },
+    colors: {
+      primary: "#0284c7",
+      secondary: "#06b6d4",
+      accent: "#67e8f9",
+      background: "#06101a",
+      surface: "#0d1d2d",
+      text: "#ecfeff",
+      button: "#0ea5e9",
+    },
+  },
+  emerald: {
+    id: "emerald",
+    mode: "dark",
+    label: { KZ: "Emerald", RU: "Emerald", EN: "Emerald" },
+    colors: {
+      primary: "#059669",
+      secondary: "#10b981",
+      accent: "#6ee7b7",
+      background: "#061310",
+      surface: "#0d221c",
+      text: "#ecfdf5",
+      button: "#10b981",
+    },
+  },
+  sunset: {
+    id: "sunset",
+    mode: "dark",
+    label: { KZ: "Sunset", RU: "Sunset", EN: "Sunset" },
+    colors: {
+      primary: "#f97316",
+      secondary: "#ec4899",
+      accent: "#fda4af",
+      background: "#150b10",
+      surface: "#24131c",
+      text: "#fff7ed",
+      button: "#f97316",
+    },
+  },
+  roseGold: {
+    id: "roseGold",
+    mode: "dark",
+    label: { KZ: "Rose Gold", RU: "Rose Gold", EN: "Rose Gold" },
+    colors: {
+      primary: "#e11d74",
+      secondary: "#eab308",
+      accent: "#fde68a",
+      background: "#160c13",
+      surface: "#261521",
+      text: "#fff5f9",
+      button: "#e11d74",
+    },
+  },
+  midnight: {
+    id: "midnight",
+    mode: "dark",
+    label: { KZ: "Midnight", RU: "Midnight", EN: "Midnight" },
+    colors: {
+      primary: "#2563eb",
+      secondary: "#3b82f6",
+      accent: "#93c5fd",
+      background: "#050914",
+      surface: "#0c152b",
+      text: "#eff6ff",
+      button: "#3b82f6",
+    },
+  },
+  monochrome: {
+    id: "monochrome",
+    mode: "dark",
+    label: { KZ: "Monochrome", RU: "Monochrome", EN: "Monochrome" },
+    colors: {
+      primary: "#d4d4d8",
+      secondary: "#a1a1aa",
+      accent: "#ffffff",
+      background: "#09090b",
+      surface: "#18181b",
+      text: "#fafafa",
+      button: "#e4e4e7",
+    },
+  },
+};
+
+const PRESET_ORDER = [
+  "dark",
+  "light",
+  "violetDream",
+  "oceanBlue",
+  "emerald",
+  "sunset",
+  "roseGold",
+  "midnight",
+  "monochrome",
+];
 
 const TEMPLATES = [
   {
@@ -196,6 +338,7 @@ const I18N = {
     navGallery: "Галерея",
     navAbout: "Платформа туралы",
     navMyCards: "Менің карталарым",
+    themeStudioBtn: "Theme Studio",
     createCta: "Ашықхат жасау",
     heroBadge: "СЕНІҢ ЖЕКЕ ҚҰТТЫҚТАУ СТУДИЯҢ",
     heroTitleTop: "Әр сәтті",
@@ -258,11 +401,28 @@ const I18N = {
     deleteCard: "Жою",
     aboutTitle: "Платформа туралы",
     aboutDesc: "CARDLY — қара сәнді эстетикадағы цифрлық құттықтау студиясы. Шаблондар мен жеке карталарды сақтап, бөлісе аласыз.",
+    themeStudioTitle: "Custom Theme Studio",
+    themeStudioSubtitle: "Палитраны таңдаңыз немесе әр түсті қолмен баптаңыз",
+    activeThemeLabel: "Белсенді тема",
+    presetsLabel: "Дайын темалар",
+    customColorsLabel: "Жеке түс редакторы",
+    colorPrimary: "Primary",
+    colorSecondary: "Secondary",
+    colorAccent: "Accent",
+    colorBackground: "Background",
+    colorSurface: "Card / Surface",
+    colorText: "Text",
+    colorButton: "Button",
+    livePalettePreview: "Палитраның жанды көрінісі",
+    resetTheme: "Әдепкі күйге қайтару",
+    closeStudio: "Жабу",
+    themeResetToast: "Тема әдепкі күйге қайтарылды",
   },
   RU: {
     navGallery: "Галерея",
     navAbout: "О платформе",
     navMyCards: "Мои открытки",
+    themeStudioBtn: "Theme Studio",
     createCta: "Создать открытку",
     heroBadge: "ТВОЯ СТУДИЯ ПОЗДРАВЛЕНИЙ",
     heroTitleTop: "Сделай момент",
@@ -325,11 +485,28 @@ const I18N = {
     deleteCard: "Удалить",
     aboutTitle: "О платформе",
     aboutDesc: "CARDLY — студия цифровых открыток в эстетике dark luxury с сохранением шаблонов и личных карточек.",
+    themeStudioTitle: "Custom Theme Studio",
+    themeStudioSubtitle: "Выберите пресет или настройте каждый цвет вручную",
+    activeThemeLabel: "Активная тема",
+    presetsLabel: "Пресеты тем",
+    customColorsLabel: "Редактор цветов",
+    colorPrimary: "Primary",
+    colorSecondary: "Secondary",
+    colorAccent: "Accent",
+    colorBackground: "Background",
+    colorSurface: "Card / Surface",
+    colorText: "Text",
+    colorButton: "Button",
+    livePalettePreview: "Живое превью палитры",
+    resetTheme: "Сбросить по умолчанию",
+    closeStudio: "Закрыть",
+    themeResetToast: "Тема сброшена по умолчанию",
   },
   EN: {
     navGallery: "Gallery",
     navAbout: "About",
     navMyCards: "My Cards",
+    themeStudioBtn: "Theme Studio",
     createCta: "Create Card",
     heroBadge: "YOUR PERSONAL GREETING STUDIO",
     heroTitleTop: "Make every",
@@ -392,11 +569,40 @@ const I18N = {
     deleteCard: "Delete",
     aboutTitle: "About Platform",
     aboutDesc: "CARDLY is a dark luxury greeting studio with persistent favorites for both templates and custom cards.",
+    themeStudioTitle: "Custom Theme Studio",
+    themeStudioSubtitle: "Choose a preset or fine-tune every color token",
+    activeThemeLabel: "Active theme",
+    presetsLabel: "Theme Presets",
+    customColorsLabel: "Custom Color Editor",
+    colorPrimary: "Primary",
+    colorSecondary: "Secondary",
+    colorAccent: "Accent",
+    colorBackground: "Background",
+    colorSurface: "Card / Surface",
+    colorText: "Text",
+    colorButton: "Button",
+    livePalettePreview: "Live Palette Preview",
+    resetTheme: "Reset to Default",
+    closeStudio: "Close",
+    themeResetToast: "Theme reset to default",
   },
 };
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
+}
+
+function isValidHex(value) {
+  return /^#[0-9a-fA-F]{6}$/.test(value.trim());
+}
+
+function hexToRgba(hex, alpha) {
+  if (!isValidHex(hex)) return `rgba(163, 108, 255, ${alpha})`;
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 function readStorageArray(key) {
@@ -416,6 +622,35 @@ function readStorageLang() {
     return saved && I18N[saved] ? saved : "KZ";
   } catch {
     return "KZ";
+  }
+}
+
+function readStorageTheme() {
+  const fallback = {
+    presetId: "dark",
+    isCustom: false,
+    colors: { ...THEME_PRESETS.dark.colors },
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.theme);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const preset = THEME_PRESETS[parsed?.presetId] || THEME_PRESETS.dark;
+    const colors = { ...preset.colors };
+    if (parsed?.colors && typeof parsed.colors === "object") {
+      for (const key of Object.keys(colors)) {
+        if (typeof parsed.colors[key] === "string" && isValidHex(parsed.colors[key])) {
+          colors[key] = parsed.colors[key];
+        }
+      }
+    }
+    return {
+      presetId: preset.id,
+      isCustom: Boolean(parsed?.isCustom),
+      colors,
+    };
+  } catch {
+    return fallback;
   }
 }
 
@@ -507,6 +742,10 @@ function buildDesignSnapshot(source) {
 
 export default function App() {
   const [lang, setLang] = useState(readStorageLang);
+  const [themeState, setThemeState] = useState(readStorageTheme);
+  const [themeDraftHex, setThemeDraftHex] = useState(() => ({ ...readStorageTheme().colors }));
+  const [isThemeStudioOpen, setIsThemeStudioOpen] = useState(false);
+
   const [galleryFilter, setGalleryFilter] = useState("all");
   const [myCardsFilter, setMyCardsFilter] = useState("all");
 
@@ -543,7 +782,7 @@ export default function App() {
     future: [],
   }));
 
-  const [previewDevice, setPreviewDevice] = useState("desktop"); // "desktop" | "mobile"
+  const [previewDevice, setPreviewDevice] = useState("desktop");
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -562,6 +801,14 @@ export default function App() {
       // ignore
     }
   }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(themeState));
+    } catch {
+      // ignore
+    }
+  }, [themeState]);
 
   useEffect(() => {
     try {
@@ -597,6 +844,73 @@ export default function App() {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
+  };
+
+  const activePreset = THEME_PRESETS[themeState.presetId] || THEME_PRESETS.dark;
+  const isLightTheme = useMemo(() => {
+    if (themeState.presetId === "light" && !themeState.isCustom) return true;
+    const hex = themeState.colors.background;
+    if (!isValidHex(hex)) return false;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.62;
+  }, [themeState]);
+
+  const themeCssVars = useMemo(() => {
+    const c = themeState.colors;
+    return {
+      "--bg-app": c.background,
+      "--bg-section": isLightTheme ? "#efedf8" : hexToRgba(c.surface, 0.72),
+      "--bg-surface": c.surface,
+      "--bg-surface-alpha": hexToRgba(c.surface, isLightTheme ? 0.92 : 0.8),
+      "--text-primary": c.text,
+      "--text-muted": isLightTheme ? "#4b4761" : hexToRgba(c.text, 0.68),
+      "--primary": c.primary,
+      "--secondary": c.secondary,
+      "--accent": c.accent,
+      "--button-bg": c.button,
+      "--button-glow": hexToRgba(c.button, 0.38),
+      "--border-subtle": isLightTheme ? "rgba(21, 19, 38, 0.12)" : "rgba(255, 255, 255, 0.11)",
+      "--glow-primary": hexToRgba(c.primary, 0.18),
+      "--glow-secondary": hexToRgba(c.secondary, 0.14),
+    };
+  }, [themeState.colors, isLightTheme]);
+
+  const applyThemePreset = (presetId) => {
+    const preset = THEME_PRESETS[presetId];
+    if (!preset) return;
+    const nextColors = { ...preset.colors };
+    setThemeState({
+      presetId: preset.id,
+      isCustom: false,
+      colors: nextColors,
+    });
+    setThemeDraftHex(nextColors);
+  };
+
+  const updateCustomColor = (key, rawValue) => {
+    setThemeDraftHex((prev) => ({ ...prev, [key]: rawValue }));
+    const normalized = rawValue.startsWith("#") ? rawValue : `#${rawValue}`;
+    if (isValidHex(normalized)) {
+      setThemeState((prev) => ({
+        ...prev,
+        isCustom: true,
+        colors: { ...prev.colors, [key]: normalized },
+      }));
+    }
+  };
+
+  const resetThemeToDefault = () => {
+    const defaultColors = { ...THEME_PRESETS.dark.colors };
+    setThemeState({
+      presetId: "dark",
+      isCustom: false,
+      colors: defaultColors,
+    });
+    setThemeDraftHex(defaultColors);
+    showToast(t.themeResetToast);
   };
 
   const commitDraftChange = (updater, recordHistory = true) => {
@@ -652,6 +966,10 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.key === "Escape" && isThemeStudioOpen) {
+        setIsThemeStudioOpen(false);
+        return;
+      }
       const isMod = e.ctrlKey || e.metaKey;
       if (!isMod) return;
       const key = e.key.toLowerCase();
@@ -903,7 +1221,7 @@ export default function App() {
       ctx.fillStyle = overlay;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
-      ctx.fillStyle = "rgba(167, 122, 255, 0.22)";
+      ctx.fillStyle = hexToRgba(themeState.colors.accent, 0.22);
       ctx.beginPath();
       ctx.arc(880, 260, 280, 0, Math.PI * 2);
       ctx.fill();
@@ -915,7 +1233,6 @@ export default function App() {
     ctx.stroke();
 
     const align = draft.alignment || "left";
-    ctx.textAlign = align;
     const anchorX = clamp((draft.position.x / 100) * canvas.width, 120, canvas.width - 120);
     const anchorY = clamp((draft.position.y / 100) * canvas.height, 260, canvas.height - 260);
 
@@ -1042,8 +1359,21 @@ export default function App() {
     transform: "translate(-50%, -50%)",
   };
 
+  const colorFields = [
+    { key: "primary", label: t.colorPrimary },
+    { key: "secondary", label: t.colorSecondary },
+    { key: "accent", label: t.colorAccent },
+    { key: "background", label: t.colorBackground },
+    { key: "surface", label: t.colorSurface },
+    { key: "text", label: t.colorText },
+    { key: "button", label: t.colorButton },
+  ];
+
   return (
-    <div className="app">
+    <div
+      style={themeCssVars}
+      className={`app ${isLightTheme ? "theme-light" : "theme-dark"}`}
+    >
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
 
@@ -1061,6 +1391,17 @@ export default function App() {
         </nav>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="theme-studio-trigger"
+            onClick={() => setIsThemeStudioOpen(true)}
+          >
+            <span
+              className="theme-dot"
+              style={{ background: themeState.colors.accent }}
+            />
+            <span>{t.themeStudioBtn}</span>
+          </button>
           <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
             <option value="KZ">KZ</option>
             <option value="RU">RU</option>
@@ -1071,6 +1412,149 @@ export default function App() {
           </a>
         </div>
       </header>
+
+      {isThemeStudioOpen && (
+        <div
+          className="theme-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.themeStudioTitle}
+          onClick={() => setIsThemeStudioOpen(false)}
+        >
+          <aside className="theme-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="theme-drawer-header">
+              <div>
+                <div className="section-label">{t.activeThemeLabel}</div>
+                <h3>{t.themeStudioTitle}</h3>
+                <p>{t.themeStudioSubtitle}</p>
+              </div>
+              <button
+                type="button"
+                className="ghost-btn small"
+                onClick={() => setIsThemeStudioOpen(false)}
+              >
+                {t.closeStudio} ✕
+              </button>
+            </div>
+
+            <div className="theme-active-banner">
+              <span>{t.activeThemeLabel}:</span>
+              <strong>
+                {activePreset.label[lang] || activePreset.label.EN}
+                {themeState.isCustom ? " · Custom" : ""}
+              </strong>
+            </div>
+
+            <div className="theme-block">
+              <div className="theme-block-title">{t.presetsLabel}</div>
+              <div className="theme-preset-grid">
+                {PRESET_ORDER.map((presetId) => {
+                  const preset = THEME_PRESETS[presetId];
+                  const isSelected = themeState.presetId === presetId && !themeState.isCustom;
+                  return (
+                    <button
+                      key={presetId}
+                      type="button"
+                      className={`theme-preset-card ${isSelected ? "active" : ""}`}
+                      onClick={() => applyThemePreset(presetId)}
+                    >
+                      <div
+                        className="theme-swatch"
+                        style={{
+                          background: `linear-gradient(135deg, ${preset.colors.background}, ${preset.colors.primary}, ${preset.colors.accent})`,
+                        }}
+                      />
+                      <span>{preset.label[lang] || preset.label.EN}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="theme-block">
+              <div className="theme-block-title">{t.customColorsLabel}</div>
+              <div className="color-editor-list">
+                {colorFields.map(({ key, label }) => {
+                  const activeHex = themeState.colors[key];
+                  const draftHex = themeDraftHex[key] ?? activeHex;
+                  return (
+                    <div key={key} className="color-editor-row">
+                      <span>{label}</span>
+                      <div className="color-inputs">
+                        <input
+                          type="color"
+                          value={isValidHex(activeHex) ? activeHex : "#8950ed"}
+                          aria-label={`${label} color picker`}
+                          onChange={(e) => updateCustomColor(key, e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          value={draftHex}
+                          maxLength={7}
+                          aria-label={`${label} HEX`}
+                          onChange={(e) => updateCustomColor(key, e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="theme-block">
+              <div className="theme-block-title">{t.livePalettePreview}</div>
+              <div
+                className="theme-live-preview"
+                style={{
+                  background: `linear-gradient(135deg, ${themeState.colors.background}, ${themeState.colors.surface})`,
+                  color: themeState.colors.text,
+                  borderColor: themeState.colors.primary,
+                }}
+              >
+                <div className="preview-swatches">
+                  {colorFields.map(({ key }) => (
+                    <span
+                      key={key}
+                      className="preview-chip"
+                      style={{ background: themeState.colors[key] }}
+                      title={key}
+                    />
+                  ))}
+                </div>
+                <div className="preview-sample-row">
+                  <strong style={{ color: themeState.colors.accent }}>CARDLY STUDIO</strong>
+                  <span
+                    className="preview-sample-btn"
+                    style={{
+                      background: `linear-gradient(110deg, ${themeState.colors.primary}, ${themeState.colors.button})`,
+                      color: "#ffffff",
+                    }}
+                  >
+                    {t.createCta}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="theme-drawer-footer">
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={resetThemeToDefault}
+              >
+                {t.resetTheme}
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => setIsThemeStudioOpen(false)}
+              >
+                {t.closeStudio}
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       <main id="top">
         <section className="hero">
