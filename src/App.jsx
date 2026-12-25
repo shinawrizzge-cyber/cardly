@@ -187,6 +187,8 @@ const TEMPLATES = [
 
 const PALETTES = ["birthday", "love", "celebrate", "friends", "dream", "vibes"];
 const FONTS = ["editorial", "script", "modern"];
+const SIZES = ["sm", "md", "lg"];
+const ALIGNMENTS = ["left", "center", "right"];
 
 const I18N = {
   KZ: {
@@ -218,12 +220,20 @@ const I18N = {
     emptyFavCta: "Барлық шаблондарды көру",
     editorLabel: "СТУДИЯ РЕДАКТОРЫ",
     editorTitle: "Ашықхатты баптау",
-    fieldRecipient: "Кімге",
+    undo: "Болдырмау",
+    redo: "Қайталау",
+    fieldRecipient: "Кімге (аты)",
     fieldGreeting: "Құттықтау",
     fieldMessage: "Мәтін",
     fieldSender: "Кімнен",
     fieldFont: "Қаріп",
+    fieldSize: "Өлшем",
+    fieldAlignment: "Туралау",
     fieldPalette: "Түс палитрасы",
+    fieldBackground: "Арнайы фон (Custom Background)",
+    uploadBg: "Сурет жүктеу",
+    removeBg: "Фонды алып тастау",
+    bgError: "Суретті оқу кезінде қате шықты",
     saveCard: "Картаны сақтау",
     downloadPng: "PNG жүктеу",
     shareCard: "Бөлісу",
@@ -270,12 +280,20 @@ const I18N = {
     emptyFavCta: "Показать все шаблоны",
     editorLabel: "РЕДАКТОР СТУДИИ",
     editorTitle: "Настройка открытки",
-    fieldRecipient: "Кому",
+    undo: "Отменить",
+    redo: "Повторить",
+    fieldRecipient: "Кому (имя)",
     fieldGreeting: "Приветствие",
     fieldMessage: "Текст",
     fieldSender: "От кого",
     fieldFont: "Шрифт",
+    fieldSize: "Размер",
+    fieldAlignment: "Выравнивание",
     fieldPalette: "Палитра",
+    fieldBackground: "Свой фон (Custom Background)",
+    uploadBg: "Загрузить фото",
+    removeBg: "Убрать фон",
+    bgError: "Не удалось загрузить изображение",
     saveCard: "Сохранить открытку",
     downloadPng: "Скачать PNG",
     shareCard: "Поделиться",
@@ -322,12 +340,20 @@ const I18N = {
     emptyFavCta: "Browse all templates",
     editorLabel: "STUDIO EDITOR",
     editorTitle: "Customize Card",
-    fieldRecipient: "To",
+    undo: "Undo",
+    redo: "Redo",
+    fieldRecipient: "To (name)",
     fieldGreeting: "Greeting",
     fieldMessage: "Message",
     fieldSender: "From",
     fieldFont: "Font",
+    fieldSize: "Size",
+    fieldAlignment: "Alignment",
     fieldPalette: "Palette",
+    fieldBackground: "Custom Background",
+    uploadBg: "Upload image",
+    removeBg: "Remove background",
+    bgError: "Failed to load image",
     saveCard: "Save Card",
     downloadPng: "Download PNG",
     shareCard: "Share",
@@ -380,7 +406,7 @@ function getCardMessage(card) {
 }
 
 function getCardRecipient(card) {
-  return card?.recipient ?? card?.to ?? "";
+  return card?.recipient ?? card?.name ?? card?.to ?? "";
 }
 
 function getCardSender(card) {
@@ -395,6 +421,20 @@ function getCardPalette(card) {
 function getCardFont(card) {
   const font = card?.font ?? card?.typography ?? "editorial";
   return FONTS.includes(font) ? font : "editorial";
+}
+
+function getCardSize(card) {
+  const size = card?.size ?? "md";
+  return SIZES.includes(size) ? size : "md";
+}
+
+function getCardAlignment(card) {
+  const alignment = card?.alignment ?? "left";
+  return ALIGNMENTS.includes(alignment) ? alignment : "left";
+}
+
+function getCardBackground(card) {
+  return card?.background ?? card?.customBackground ?? null;
 }
 
 function readLegacyMyCards() {
@@ -416,6 +456,19 @@ function readLegacyMyCards() {
   return [];
 }
 
+function buildDesignSnapshot(source) {
+  return {
+    name: source.name ?? source.recipient ?? "",
+    message: source.message ?? "",
+    sender: source.sender ?? "",
+    palette: PALETTES.includes(source.palette) ? source.palette : "birthday",
+    font: FONTS.includes(source.font) ? source.font : "editorial",
+    size: SIZES.includes(source.size) ? source.size : "md",
+    alignment: ALIGNMENTS.includes(source.alignment) ? source.alignment : "left",
+    background: source.background ?? null,
+  };
+}
+
 export default function App() {
   const [lang, setLang] = useState(readStorageLang);
   const [galleryFilter, setGalleryFilter] = useState("all");
@@ -434,19 +487,27 @@ export default function App() {
     const first = TEMPLATES[0];
     return {
       id: null,
-      recipient: "",
+      name: "",
       greeting: first.greeting.KZ,
       message: first.message.KZ,
       sender: "",
       font: first.font,
+      size: "md",
+      alignment: "left",
       palette: first.palette,
+      background: null,
       tag: first.tag,
       symbol: first.symbol,
     };
   });
 
+  const [history, setHistory] = useState(() => ({
+    past: [],
+    future: [],
+  }));
+
   const [toast, setToast] = useState("");
-  const previewRef = useRef(null);
+  const fileInputRef = useRef(null);
   const toastTimerRef = useRef(null);
 
   const t = I18N[lang];
@@ -495,6 +556,84 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
   };
 
+  const commitDraftChange = (updater, recordHistory = true) => {
+    setDraft((prevDraft) => {
+      const nextDraft = typeof updater === "function" ? updater(prevDraft) : { ...prevDraft, ...updater };
+      if (recordHistory) {
+        const prevSnap = buildDesignSnapshot(prevDraft);
+        const nextSnap = buildDesignSnapshot(nextDraft);
+        if (JSON.stringify(prevSnap) !== JSON.stringify(nextSnap)) {
+          setHistory((h) => ({
+            past: [...h.past.slice(-49), prevSnap],
+            future: [],
+          }));
+        }
+      }
+      return nextDraft;
+    });
+  };
+
+  const handleUndo = () => {
+    setHistory((h) => {
+      if (h.past.length === 0) return h;
+      const previousSnap = h.past[h.past.length - 1];
+      const currentSnap = buildDesignSnapshot(draft);
+      setDraft((prev) => ({ ...prev, ...previousSnap }));
+      return {
+        past: h.past.slice(0, -1),
+        future: [currentSnap, ...h.future],
+      };
+    });
+  };
+
+  const handleRedo = () => {
+    setHistory((h) => {
+      if (h.future.length === 0) return h;
+      const nextSnap = h.future[0];
+      const currentSnap = buildDesignSnapshot(draft);
+      setDraft((prev) => ({ ...prev, ...nextSnap }));
+      return {
+        past: [...h.past, currentSnap],
+        future: h.future.slice(1),
+      };
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const isMod = e.ctrlKey || e.metaKey;
+      if (!isMod) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if (key === "y" || (key === "z" && e.shiftKey)) {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const handleBackgroundUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        commitDraftChange({ background: reader.result });
+      }
+    };
+    reader.onerror = () => showToast(t.bgError);
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleRemoveBackground = () => {
+    commitDraftChange({ background: null });
+  };
+
   const toggleTemplateFavorite = (templateId, e) => {
     if (e) e.stopPropagation();
     const id = String(templateId);
@@ -531,7 +670,7 @@ export default function App() {
 
   const applyTemplateToEditor = (tpl) => {
     setActiveTemplateId(tpl.id);
-    setDraft((prev) => ({
+    commitDraftChange((prev) => ({
       ...prev,
       id: null,
       greeting: tpl.greeting[lang] || tpl.greeting.KZ,
@@ -552,12 +691,16 @@ export default function App() {
     const record = {
       ...(existingCard || {}),
       id: cardId,
-      recipient: draft.recipient.trim(),
+      recipient: draft.name.trim(),
+      name: draft.name.trim(),
       greeting: draft.greeting.trim() || t.heroTitleTop,
       message: draft.message.trim() || t.heroDesc,
       sender: draft.sender.trim(),
       font: draft.font,
+      size: draft.size,
+      alignment: draft.alignment,
       palette: draft.palette,
+      background: draft.background || null,
       tag: draft.tag || existingCard?.tag || "CUSTOM",
       symbol: draft.symbol || existingCard?.symbol || "✦",
       updatedAt: new Date().toISOString(),
@@ -576,17 +719,22 @@ export default function App() {
   };
 
   const handleOpenSavedCard = (card, index) => {
-    setDraft({
+    const nextDraft = {
       id: getCardId(card, index),
-      recipient: getCardRecipient(card),
+      name: getCardRecipient(card),
       greeting: getCardGreeting(card),
       message: getCardMessage(card),
       sender: getCardSender(card),
       font: getCardFont(card),
+      size: getCardSize(card),
+      alignment: getCardAlignment(card),
       palette: getCardPalette(card),
+      background: getCardBackground(card),
       tag: card?.tag || "CUSTOM",
       symbol: card?.symbol || "✦",
-    });
+    };
+    setDraft(nextDraft);
+    setHistory({ past: [], future: [] });
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -599,7 +747,17 @@ export default function App() {
     }
   };
 
-  const handleDownloadPng = () => {
+  const drawRoundedRect = (ctx, x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  const renderCanvasExport = (bgImage) => {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
@@ -622,46 +780,89 @@ export default function App() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "rgba(167, 122, 255, 0.22)";
-    ctx.beginPath();
-    ctx.arc(880, 260, 280, 0, Math.PI * 2);
-    ctx.fill();
+    if (bgImage) {
+      const imgRatio = bgImage.width / bgImage.height;
+      const canvasRatio = canvas.width / canvas.height;
+      let drawW = canvas.width;
+      let drawH = canvas.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (imgRatio > canvasRatio) {
+        drawW = canvas.height * imgRatio;
+        offsetX = (canvas.width - drawW) / 2;
+      } else {
+        drawH = canvas.width / imgRatio;
+        offsetY = (canvas.height - drawH) / 2;
+      }
+      ctx.drawImage(bgImage, offsetX, offsetY, drawW, drawH);
+
+      const overlay = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      overlay.addColorStop(0, "rgba(9, 10, 18, 0.45)");
+      overlay.addColorStop(1, "rgba(9, 10, 18, 0.78)");
+      ctx.fillStyle = overlay;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = "rgba(167, 122, 255, 0.22)";
+      ctx.beginPath();
+      ctx.arc(880, 260, 280, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
     ctx.lineWidth = 3;
-    ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
+    drawRoundedRect(ctx, 56, 56, canvas.width - 112, canvas.height - 112, 24);
+    ctx.stroke();
+
+    const align = draft.alignment || "left";
+    ctx.textAlign = align;
+    const textX = align === "center" ? canvas.width / 2 : align === "right" ? canvas.width - 110 : 110;
+
+    const sizeMap = {
+      sm: { title: 62, body: 32 },
+      md: { title: 76, body: 38 },
+      lg: { title: 94, body: 44 },
+    };
+    const sizes = sizeMap[draft.size] || sizeMap.md;
 
     ctx.fillStyle = "#f5f3ff";
     ctx.font = "700 28px Inter, sans-serif";
-    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110, 145);
+    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, textX, 145);
 
-    ctx.font = draft.font === "script" ? "italic 76px Georgia, serif" : "76px Georgia, serif";
-    ctx.fillText(draft.greeting || t.heroTitleTop, 110, 440);
+    if (draft.name) {
+      ctx.font = "500 32px Inter, sans-serif";
+      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, textX, 295);
+    }
 
-    ctx.fillStyle = "rgba(245,243,255,0.88)";
-    ctx.font = "400 38px Inter, sans-serif";
+    ctx.font =
+      draft.font === "script"
+        ? `italic ${sizes.title}px Georgia, serif`
+        : draft.font === "modern"
+          ? `700 ${sizes.title}px Inter, sans-serif`
+          : `${sizes.title}px Georgia, serif`;
+    ctx.fillText(draft.greeting || t.heroTitleTop, textX, 440);
+
+    ctx.fillStyle = "rgba(245,243,255,0.92)";
+    ctx.font = `400 ${sizes.body}px Inter, sans-serif`;
     const words = (draft.message || "").split(" ");
     let line = "";
-    let y = 550;
+    let y = 555;
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
       if (ctx.measureText(test).width > 860) {
-        ctx.fillText(line, 110, y);
+        ctx.fillText(line, textX, y);
         line = word;
-        y += 56;
+        y += sizes.body * 1.45;
       } else {
         line = test;
       }
     }
-    if (line) ctx.fillText(line, 110, y);
+    if (line) ctx.fillText(line, textX, y);
 
-    if (draft.recipient) {
-      ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldRecipient}: ${draft.recipient}`, 110, 310);
-    }
     if (draft.sender) {
+      ctx.fillStyle = "#f5f3ff";
       ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, 110, canvas.height - 140);
+      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, textX, canvas.height - 140);
     }
 
     const link = document.createElement("a");
@@ -671,6 +872,17 @@ export default function App() {
     showToast(t.downloadedToast);
   };
 
+  const handleDownloadPng = () => {
+    if (!draft.background) {
+      renderCanvasExport(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => renderCanvasExport(img);
+    img.onerror = () => renderCanvasExport(null);
+    img.src = draft.background;
+  };
+
   const handleShareCard = async () => {
     const payload = btoa(
       unescape(
@@ -678,10 +890,12 @@ export default function App() {
           JSON.stringify({
             g: draft.greeting,
             m: draft.message,
-            r: draft.recipient,
+            r: draft.name,
             s: draft.sender,
             p: draft.palette,
             f: draft.font,
+            z: draft.size,
+            a: draft.alignment,
           })
         )
       )
@@ -698,6 +912,15 @@ export default function App() {
   };
 
   const activeTemplate = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
+
+  const previewStyle = draft.background
+    ? {
+        backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${draft.background}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }
+    : undefined;
 
   return (
     <div className="app">
@@ -911,6 +1134,27 @@ export default function App() {
               <div className="section-label">{t.editorLabel}</div>
               <h2>{t.editorTitle}</h2>
             </div>
+
+            <div className="history-toolbar">
+              <button
+                type="button"
+                className="ghost-btn small"
+                onClick={handleUndo}
+                disabled={history.past.length === 0}
+                title="Ctrl + Z"
+              >
+                ↶ {t.undo}
+              </button>
+              <button
+                type="button"
+                className="ghost-btn small"
+                onClick={handleRedo}
+                disabled={history.future.length === 0}
+                title="Ctrl + Y"
+              >
+                ↷ {t.redo}
+              </button>
+            </div>
           </div>
 
           <div className="editor-grid">
@@ -919,8 +1163,8 @@ export default function App() {
                 {t.fieldRecipient}
                 <input
                   type="text"
-                  value={draft.recipient}
-                  onChange={(e) => setDraft((p) => ({ ...p, recipient: e.target.value }))}
+                  value={draft.name}
+                  onChange={(e) => commitDraftChange({ name: e.target.value })}
                 />
               </label>
 
@@ -929,7 +1173,7 @@ export default function App() {
                 <input
                   type="text"
                   value={draft.greeting}
-                  onChange={(e) => setDraft((p) => ({ ...p, greeting: e.target.value }))}
+                  onChange={(e) => commitDraftChange({ greeting: e.target.value }, false)}
                 />
               </label>
 
@@ -938,7 +1182,7 @@ export default function App() {
                 <textarea
                   rows={4}
                   value={draft.message}
-                  onChange={(e) => setDraft((p) => ({ ...p, message: e.target.value }))}
+                  onChange={(e) => commitDraftChange({ message: e.target.value })}
                 />
               </label>
 
@@ -947,7 +1191,7 @@ export default function App() {
                 <input
                   type="text"
                   value={draft.sender}
-                  onChange={(e) => setDraft((p) => ({ ...p, sender: e.target.value }))}
+                  onChange={(e) => commitDraftChange({ sender: e.target.value })}
                 />
               </label>
 
@@ -959,9 +1203,41 @@ export default function App() {
                       key={font}
                       type="button"
                       className={`chip ${draft.font === font ? "active" : ""}`}
-                      onClick={() => setDraft((p) => ({ ...p, font }))}
+                      onClick={() => commitDraftChange({ font })}
                     >
                       {font}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span>{t.fieldSize}</span>
+                <div className="chip-group">
+                  {SIZES.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`chip ${draft.size === size ? "active" : ""}`}
+                      onClick={() => commitDraftChange({ size })}
+                    >
+                      {size.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span>{t.fieldAlignment}</span>
+                <div className="chip-group">
+                  {ALIGNMENTS.map((alignment) => (
+                    <button
+                      key={alignment}
+                      type="button"
+                      className={`chip ${draft.alignment === alignment ? "active" : ""}`}
+                      onClick={() => commitDraftChange({ alignment })}
+                    >
+                      {alignment}
                     </button>
                   ))}
                 </div>
@@ -975,11 +1251,40 @@ export default function App() {
                       key={palette}
                       type="button"
                       className={`chip ${draft.palette === palette ? "active" : ""}`}
-                      onClick={() => setDraft((p) => ({ ...p, palette }))}
+                      onClick={() => commitDraftChange({ palette })}
                     >
                       {palette}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="control-row">
+                <span>{t.fieldBackground}</span>
+                <div className="editor-actions">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="sr-only-input"
+                    onChange={handleBackgroundUpload}
+                  />
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {t.uploadBg}
+                  </button>
+                  {draft.background && (
+                    <button
+                      type="button"
+                      className="ghost-btn small danger"
+                      onClick={handleRemoveBackground}
+                    >
+                      {t.removeBg}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -998,14 +1303,16 @@ export default function App() {
 
             <div className="editor-preview-wrap">
               <div
-                ref={previewRef}
-                className={`template-art preview-card ${draft.palette} font-${draft.font}`}
+                style={previewStyle}
+                className={`template-art preview-card ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""}`}
               >
                 <div className="art-top">
                   <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
-                  <span>{draft.recipient ? `${t.fieldRecipient}: ${draft.recipient}` : "CARDLY"}</span>
+                  <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
                 </div>
-                <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
+                {!draft.background && (
+                  <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
+                )}
                 <div className="art-content">
                   <small>{draft.sender ? `${t.fieldSender}: ${draft.sender}` : "CARDLY STUDIO"}</small>
                   <h3>{draft.greeting}</h3>
@@ -1056,13 +1363,28 @@ export default function App() {
                 const sender = getCardSender(card);
                 const palette = getCardPalette(card);
                 const font = getCardFont(card);
+                const size = getCardSize(card);
+                const alignment = getCardAlignment(card);
+                const bg = getCardBackground(card);
+
+                const cardStyle = bg
+                  ? {
+                      backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${bg}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      backgroundRepeat: "no-repeat",
+                    }
+                  : undefined;
 
                 return (
                   <article
                     key={cardId}
                     className={`template-card ${isCardFav ? "is-favorite" : ""}`}
                   >
-                    <div className={`template-art ${palette} font-${font}`}>
+                    <div
+                      style={cardStyle}
+                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${bg ? "has-custom-bg" : ""}`}
+                    >
                       <button
                         type="button"
                         className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`}
@@ -1078,7 +1400,7 @@ export default function App() {
                         <span className="art-tag">{card?.tag || "CUSTOM"}</span>
                       </div>
 
-                      <div className="art-decoration">{card?.symbol || "✦"}</div>
+                      {!bg && <div className="art-decoration">{card?.symbol || "✦"}</div>}
 
                       <div className="art-content">
                         <small>{recipient || sender || "CARDLY"}</small>

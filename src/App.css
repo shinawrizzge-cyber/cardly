@@ -26,9 +26,18 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 a {
   color: inherit;
   text-decoration: none;
+}
+
+.sr-only-input {
+  display: none;
 }
 
 .app {
@@ -442,6 +451,12 @@ a {
   flex-wrap: wrap;
 }
 
+.history-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .section-label {
   color: #a77aff;
   font-size: 9px;
@@ -568,6 +583,14 @@ a {
   z-index: -1;
 }
 
+.template-art.has-custom-bg::before {
+  display: none;
+}
+
+.template-art.has-custom-bg {
+  color: #f5f3ff;
+}
+
 .template-art:hover {
   transform: translateY(-7px);
   box-shadow: 0 20px 45px #00000055;
@@ -616,6 +639,50 @@ a {
 .font-modern .art-content h3 {
   font-family: Inter, "Segoe UI", sans-serif;
   letter-spacing: -0.03em;
+}
+
+.size-sm .art-content h3 {
+  font-size: 24px;
+}
+
+.size-sm .art-content p {
+  font-size: 11px;
+}
+
+.size-md .art-content h3 {
+  font-size: 30px;
+}
+
+.size-md .art-content p {
+  font-size: 12px;
+}
+
+.size-lg .art-content h3 {
+  font-size: 36px;
+}
+
+.size-lg .art-content p {
+  font-size: 14px;
+}
+
+.align-left .art-content {
+  text-align: left;
+}
+
+.align-center .art-content {
+  text-align: center;
+}
+
+.align-center .art-content p {
+  margin-inline: auto;
+}
+
+.align-right .art-content {
+  text-align: right;
+}
+
+.align-right .art-content p {
+  margin-left: auto;
 }
 
 .art-top, .art-bottom {
@@ -700,16 +767,14 @@ a {
 }
 
 .art-content h3 {
-  font-size: 30px;
   font-weight: 400;
   margin: 12px 0;
 }
 
 .art-content p {
-  max-width: 240px;
-  font-size: 12px;
+  max-width: 260px;
   line-height: 1.65;
-  opacity: .86;
+  opacity: .88;
 }
 
 .template-info {
@@ -881,7 +946,7 @@ a {
   transition: .2s;
 }
 
-.ghost-btn:hover {
+.ghost-btn:hover:not(:disabled) {
   border-color: #a77aff;
 }
 
@@ -890,7 +955,7 @@ a {
   font-size: 11px;
 }
 
-.ghost-btn.danger:hover {
+.ghost-btn.danger:hover:not(:disabled) {
   border-color: #ff6b8b;
   color: #ff9ab0;
 }
