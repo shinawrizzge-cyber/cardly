@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import gifshot from "gifshot";
 import "./App.css";
 
 const STORAGE_KEYS = {
@@ -37,11 +36,11 @@ const TEXT_ANIMATIONS = [
 ];
 
 const BG_ANIMATIONS = ["none", "gradientFlow", "sparkles", "confetti", "floating"];
-
 const ANIMATION_SPEEDS = ["slow", "normal", "fast"];
 
 const DEFAULT_ANIMATION = {
   enabled: true,
+  paused: false,
   preset: "fadeIn",
   textEffect: "slideUp",
   bgEffect: "gradientFlow",
@@ -247,6 +246,7 @@ const TEMPLATES = [
     id: "tpl-01",
     number: "01",
     category: "birthday",
+    tier: "PRO",
     tag: "BIRTHDAY",
     symbol: "✦",
     title: { KZ: "Туған күн шуағы", RU: "Сияние дня рождения", EN: "Birthday Glow" },
@@ -260,6 +260,7 @@ const TEMPLATES = [
     id: "tpl-02",
     number: "02",
     category: "love",
+    tier: "PRO",
     tag: "LOVE",
     symbol: "♡",
     title: { KZ: "Жүрек үні", RU: "Голос сердца", EN: "Heart Note" },
@@ -273,6 +274,7 @@ const TEMPLATES = [
     id: "tpl-03",
     number: "03",
     category: "celebrate",
+    tier: "PRO",
     tag: "CELEBRATE",
     symbol: "◈",
     title: { KZ: "Үлкен жеңіс", RU: "Большой триумф", EN: "Grand Milestone" },
@@ -286,6 +288,7 @@ const TEMPLATES = [
     id: "tpl-04",
     number: "04",
     category: "friends",
+    tier: "PRO",
     tag: "FRIENDS",
     symbol: "✺",
     title: { KZ: "Адал орта", RU: "Свой круг", EN: "Inner Circle" },
@@ -299,6 +302,7 @@ const TEMPLATES = [
     id: "tpl-05",
     number: "05",
     category: "dream",
+    tier: "PRO",
     tag: "DREAM",
     symbol: "☾",
     title: { KZ: "Түнгі арман", RU: "Ночная мечта", EN: "Velvet Dream" },
@@ -312,6 +316,7 @@ const TEMPLATES = [
     id: "tpl-06",
     number: "06",
     category: "vibes",
+    tier: "PRO",
     tag: "VIBES",
     symbol: "✳",
     title: { KZ: "Dark Luxury", RU: "Dark Luxury", EN: "Dark Luxury" },
@@ -321,16 +326,116 @@ const TEMPLATES = [
     font: "modern",
     palette: "vibes",
   },
+  {
+    id: "tpl-07",
+    number: "07",
+    category: "birthday",
+    tier: "LUXE",
+    tag: "BIRTHDAY",
+    symbol: "♛",
+    title: { KZ: "Алтын кеш", RU: "Золотой вечер", EN: "Golden Gala" },
+    subtitle: { KZ: "Салтанатты типографика", RU: "Парадная типографика", EN: "Editorial gala composition" },
+    greeting: { KZ: "Мерейтойыңмен!", RU: "С юбилеем!", EN: "Golden Year" },
+    message: { KZ: "Алдағы жылдар сән мен шабытқа толы болсын.", RU: "Пусть следующий год будет полон света и стиля.", EN: "Wishing you poise, warmth, and brilliance." },
+    font: "luxury",
+    palette: "birthday",
+  },
+  {
+    id: "tpl-08",
+    number: "08",
+    category: "love",
+    tier: "LUXE",
+    tag: "LOVE",
+    symbol: "❀",
+    title: { KZ: "Қолжазба хат", RU: "Письмо от руки", EN: "Ink & Devotion" },
+    subtitle: { KZ: "Жылы каллиграфия стилі", RU: "Тёплая каллиграфия", EN: "Handwritten intimacy" },
+    greeting: { KZ: "Сағындым", RU: "Скучаю", EN: "Written for You" },
+    message: { KZ: "Ең қарапайым сөздерде ең үлкен мән жатыр.", RU: "В самых простых словах живёт главный смысл.", EN: "Quiet notes carry the deepest affection." },
+    font: "handwritten",
+    palette: "love",
+  },
+  {
+    id: "tpl-09",
+    number: "09",
+    category: "celebrate",
+    tier: "LUXE",
+    tag: "CELEBRATE",
+    symbol: "❖",
+    title: { KZ: "Жаңа белес", RU: "Новый старт", EN: "Crown Launch" },
+    subtitle: { KZ: "Премьера мен марапатқа", RU: "Для премьер и побед", EN: "For launches & honors" },
+    greeting: { KZ: "Жаңа жеңіспен!", RU: "С премьерой!", EN: "Onward & Up" },
+    message: { KZ: "Бастамаларың әрдайым жоғары нәтиже берсін.", RU: "Пусть каждый старт задаёт новый стандарт.", EN: "Celebrating a milestone earned with craft." },
+    font: "luxury",
+    palette: "celebrate",
+  },
+  {
+    id: "tpl-10",
+    number: "10",
+    category: "friends",
+    tier: "PRO",
+    tag: "FRIENDS",
+    symbol: "☀",
+    title: { KZ: "Кездесу сәті", RU: "Тёплая встреча", EN: "Sunday Table" },
+    subtitle: { KZ: "Жақын жандарға арналған", RU: "Для близких по духу", EN: "Shared stories & coffee" },
+    greeting: { KZ: "Көріскенше!", RU: "До скорой встречи!", EN: "See You Soon" },
+    message: { KZ: "Әңгімелеріміз таусылмасын, жолымыз түйіссін.", RU: "Пусть поводов для встреч будет больше.", EN: "Saving a seat for our next conversation." },
+    font: "handwritten",
+    palette: "friends",
+  },
+  {
+    id: "tpl-11",
+    number: "11",
+    category: "dream",
+    tier: "LUXE",
+    tag: "DREAM",
+    symbol: "✧",
+    title: { KZ: "Аспан жиегі", RU: "Горизонт", EN: "Nocturne" },
+    subtitle: { KZ: "Терең контраст және тыныштық", RU: "Глубокий контраст и покой", EN: "Quiet ambition in dusk" },
+    greeting: { KZ: "Сеніммен алға", RU: "Верь в себя", EN: "Still Waters" },
+    message: { KZ: "Үлкен армандар тыныш әрі сенімді басталады.", RU: "Великие замыслы начинаются в тишине.", EN: "Steady focus turns vision into reality." },
+    font: "editorial",
+    palette: "dream",
+  },
+  {
+    id: "tpl-12",
+    number: "12",
+    category: "vibes",
+    tier: "LUXE",
+    tag: "VIBES",
+    symbol: "◐",
+    title: { KZ: "Неон студия", RU: "Неон студия", EN: "Violet Atelier" },
+    subtitle: { KZ: "Коммерциялық постер композициясы", RU: "Постерная композиция", EN: "Atelier poster grid" },
+    greeting: { KZ: "Ерекше көңіл күй", RU: "Особый вайб", EN: "After Hours" },
+    message: { KZ: "Форма, жарық және сөз бір үйлесімде.", RU: "Форма, свет и слово в одном ритме.", EN: "Light, typography, and restraint in balance." },
+    font: "modern",
+    palette: "vibes",
+  },
 ];
 
+const GALLERY_CATEGORIES = ["all", "birthday", "love", "celebrate", "friends", "dream", "vibes", "favorites"];
+
+const FONT_LIBRARY = [
+  { id: "editorial", label: "Editorial Serif", family: '"Playfair Display", Georgia, serif', canvasTitle: '500 {size}px "Playfair Display", Georgia, serif' },
+  { id: "luxury", label: "Luxury Display", family: '"Cormorant Garamond", Georgia, serif', canvasTitle: '600 {size}px "Cormorant Garamond", Georgia, serif' },
+  { id: "modern", label: "Modern Sans", family: 'Inter, "Segoe UI", sans-serif', canvasTitle: '{weight} {size}px Inter, "Segoe UI", sans-serif' },
+  { id: "script", label: "Classic Italic", family: '"Cormorant Garamond", Georgia, serif', italic: true, canvasTitle: 'italic {weight} {size}px "Cormorant Garamond", Georgia, serif' },
+  { id: "handwritten", label: "Handwritten", family: '"Dancing Script", Georgia, cursive', canvasTitle: '{weight} {size}px "Dancing Script", Georgia, cursive' },
+];
+
+const FONT_IDS = FONT_LIBRARY.map((f) => f.id);
+const FONT_WEIGHTS = [400, 500, 600, 700, 800];
 const PALETTES = ["birthday", "love", "celebrate", "friends", "dream", "vibes"];
-const FONTS = ["editorial", "script", "modern"];
 const SIZES = ["sm", "md", "lg"];
 const ALIGNMENTS = ["left", "center", "right"];
+const EXPORT_SCALES = [
+  { id: 1, label: "1× (1080×1350)", width: 1080, height: 1350 },
+  { id: 2, label: "2× HD (2160×2700)", width: 2160, height: 2700 },
+  { id: 3, label: "3× Ultra (3240×4050)", width: 3240, height: 4050 },
+];
 const DEFAULT_POSITION = { x: 50, y: 68 };
 
 const DEFAULT_BG_CONFIG = {
-  mode: "preset", // "preset" | "solid" | "gradient" | "image"
+  mode: "preset",
   presetId: "bg-obsidian-violet",
   solidColor: "#141026",
   gradient: {
@@ -379,20 +484,22 @@ const I18N = {
     activityEmpty: "Әзірге белсенділік тарихы бос.",
     actSaved: "Карта сақталды",
     actPng: "PNG экспортталды",
-    actGif: "GIF экспортталды",
     actDeleted: "Карта жойылды",
     galleryLabel: "КОЛЛЕКЦИЯ",
     galleryTitle: "Дайын",
     galleryTitleAccent: "шаблондар",
-    gallerySub: "Кез келген шаблонды таңдап, мәтіні мен стилін өзгертіңіз.",
+    gallerySub: "Кез келген шаблонды іздеп, алдын ала қарап, редакциялаңыз.",
+    searchPlaceholder: "Шаблон атауын немесе мәтінін іздеу...",
     filterAll: "Барлығы",
     filterFavorites: "Таңдаулылар ♥",
+    previewTemplate: "Алдын ала қарау",
+    closePreview: "Жабу",
     resultsCount: (n) => `${n} шаблон`,
     favAdd: "Таңдаулыларға қосу",
     favRemove: "Таңдаулылардан алу",
     useTemplate: "Өңдеу",
-    emptyFavTitle: "Таңдаулы шаблондар әлі жоқ",
-    emptyFavDesc: "Кез келген шаблонның бұрышындағы ♥ батырмасын басып, осында сақтаңыз.",
+    emptyFavTitle: "Шаблондар табылмады",
+    emptyFavDesc: "Іздеу сұрауын немесе сүзгіні өзгертіп көріңіз.",
     emptyFavCta: "Барлық шаблондарды көру",
     editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Ашықхатты баптау",
@@ -409,11 +516,13 @@ const I18N = {
     fieldGreeting: "Құттықтау",
     fieldMessage: "Мәтін",
     fieldSender: "Кімнен",
-    fieldFont: "Қаріп",
+    fieldFont: "Қаріп кітапханасы",
+    fieldFontWeight: "Қалыңдығы",
+    fieldLetterSpacing: "Әріп аралығы",
+    fieldLineHeight: "Жол биіктігі",
     fieldSize: "Өлшем",
     fieldAlignment: "Туралау",
     fieldPalette: "Түс палитрасы",
-    fieldBackground: "Арнайы фон (Custom Background)",
     uploadBg: "Сурет жүктеу",
     removeBg: "Фонды алып тастау",
     bgError: "Суретті оқу кезінде қате шықты",
@@ -429,15 +538,17 @@ const I18N = {
     bgResetBtn: "Фонды қалпына келтіру",
     bgResetToast: "Фон баптаулары қалпына келтірілді",
     saveCard: "Картаны сақтау",
-    downloadPng: "PNG жүктеу",
-    downloadGif: "GIF жүктеу",
-    exportingGif: (pct) => `GIF дайындалуда... ${pct}%`,
+    exportProBtn: "Export Pro (PNG)",
+    exportModalTitle: "Export Pro — PNG студиясы",
+    exportQuality: "Сапа / Ажыратымдылық",
+    exportPreviewLabel: "Экспорт алдындағы көрініс",
+    exportConfirm: "PNG жүктеу",
+    exportingState: "PNG дайындалуда...",
     shareCard: "Бөлісу",
     copiedToast: "Сілтеме алмасу буферіне көшірілді",
     savedToast: "Ашықхат «Менің карталарым» бөліміне сақталды",
     downloadedToast: "PNG файл жүктелді",
-    gifDownloadedToast: "GIF файл жүктелді",
-    gifErrorToast: "GIF экспорттау кезінде қате шықты",
+    exportErrorToast: "PNG экспорттау кезінде қате шықты",
     myCardsLabel: "ЖЕКЕ МҰРАҒАТ",
     myCardsTitle: "Менің карталарым",
     myCardsFilterAll: "Барлығы",
@@ -451,6 +562,8 @@ const I18N = {
     animStudioLabel: "ANIMATED CARDS PRO",
     animStudioTitle: "Animation Studio",
     animEnabled: "Анимацияларды қосу",
+    animPause: "Кідірту",
+    animPlay: "Ойнату",
     animPreset: "Анимация пресеті",
     animTextEffect: "Мәтін эффекті",
     animBgEffect: "Фон эффекті",
@@ -472,13 +585,7 @@ const I18N = {
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
     },
-    textureLabels: {
-      none: "Жоқ",
-      grid: "Тор",
-      dots: "Нүктелер",
-      noise: "Дән",
-      diagonal: "Диагональ",
-    },
+    textureLabels: { none: "Жоқ", grid: "Тор", dots: "Нүктелер", noise: "Дән", diagonal: "Диагональ" },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Палитраны таңдаңыз немесе әр түсті қолмен баптаңыз",
     activeThemeLabel: "Белсенді тема",
@@ -530,20 +637,22 @@ const I18N = {
     activityEmpty: "История активности пока пуста.",
     actSaved: "Карточка сохранена",
     actPng: "Экспортирован PNG",
-    actGif: "Экспортирован GIF",
     actDeleted: "Карточка удалена",
     galleryLabel: "КОЛЛЕКЦИЯ",
     galleryTitle: "Готовые",
     galleryTitleAccent: "шаблоны",
-    gallerySub: "Выберите шаблон и настройте текст, шрифт и палитру.",
+    gallerySub: "Ищите по стилю, смотрите превью и настраивайте в редакторе.",
+    searchPlaceholder: "Поиск по названию, тегу или тексту...",
     filterAll: "Все",
     filterFavorites: "Избранное ♥",
+    previewTemplate: "Предпросмотр",
+    closePreview: "Закрыть",
     resultsCount: (n) => `${n} шаблонов`,
     favAdd: "Добавить в избранное",
     favRemove: "Убрать из избранного",
     useTemplate: "Редактировать",
-    emptyFavTitle: "Избранных шаблонов пока нет",
-    emptyFavDesc: "Нажмите ♥ в углу любого шаблона, чтобы сохранить его здесь.",
+    emptyFavTitle: "Шаблоны не найдены",
+    emptyFavDesc: "Измените поисковый запрос или фильтр категорий.",
     emptyFavCta: "Показать все шаблоны",
     editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Настройка открытки",
@@ -560,11 +669,13 @@ const I18N = {
     fieldGreeting: "Приветствие",
     fieldMessage: "Текст",
     fieldSender: "От кого",
-    fieldFont: "Шрифт",
+    fieldFont: "Библиотека шрифтов",
+    fieldFontWeight: "Насыщенность",
+    fieldLetterSpacing: "Межбуквенный",
+    fieldLineHeight: "Межстрочный",
     fieldSize: "Размер",
     fieldAlignment: "Выравнивание",
     fieldPalette: "Палитра",
-    fieldBackground: "Свой фон (Custom Background)",
     uploadBg: "Загрузить фото",
     removeBg: "Убрать фон",
     bgError: "Не удалось загрузить изображение",
@@ -580,15 +691,17 @@ const I18N = {
     bgResetBtn: "Сбросить фон",
     bgResetToast: "Настройки фона сброшены",
     saveCard: "Сохранить открытку",
-    downloadPng: "Скачать PNG",
-    downloadGif: "Скачать GIF",
-    exportingGif: (pct) => `Рендер GIF... ${pct}%`,
+    exportProBtn: "Export Pro (PNG)",
+    exportModalTitle: "Export Pro — PNG студия",
+    exportQuality: "Качество / Разрешение",
+    exportPreviewLabel: "Превью экспорта",
+    exportConfirm: "Скачать PNG",
+    exportingState: "Рендер PNG...",
     shareCard: "Поделиться",
     copiedToast: "Ссылка скопирована в буфер обмена",
     savedToast: "Открытка сохранена в «Мои открытки»",
     downloadedToast: "PNG-файл скачан",
-    gifDownloadedToast: "GIF-файл скачан",
-    gifErrorToast: "Ошибка при экспорте GIF",
+    exportErrorToast: "Ошибка при экспорте PNG",
     myCardsLabel: "ЛИЧНЫЙ АРХИВ",
     myCardsTitle: "Мои открытки",
     myCardsFilterAll: "Все",
@@ -602,6 +715,8 @@ const I18N = {
     animStudioLabel: "ANIMATED CARDS PRO",
     animStudioTitle: "Animation Studio",
     animEnabled: "Включить анимации",
+    animPause: "Пауза",
+    animPlay: "Пуск",
     animPreset: "Пресет анимации",
     animTextEffect: "Эффект текста",
     animBgEffect: "Эффект фона",
@@ -623,13 +738,7 @@ const I18N = {
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
     },
-    textureLabels: {
-      none: "Нет",
-      grid: "Сетка",
-      dots: "Точки",
-      noise: "Зерно",
-      diagonal: "Диагональ",
-    },
+    textureLabels: { none: "Нет", grid: "Сетка", dots: "Точки", noise: "Зерно", diagonal: "Диагональ" },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Выберите пресет или настройте каждый цвет вручную",
     activeThemeLabel: "Активная тема",
@@ -681,20 +790,22 @@ const I18N = {
     activityEmpty: "No activity recorded yet.",
     actSaved: "Saved card",
     actPng: "Exported PNG",
-    actGif: "Exported GIF",
     actDeleted: "Deleted card",
     galleryLabel: "COLLECTION",
     galleryTitle: "Curated",
     galleryTitleAccent: "templates",
-    gallerySub: "Pick any template and customize its copy, typography, and glow.",
+    gallerySub: "Search by mood, preview compositions, and customize in the studio.",
+    searchPlaceholder: "Search templates, tags, or copy...",
     filterAll: "All",
     filterFavorites: "Favorites ♥",
+    previewTemplate: "Preview",
+    closePreview: "Close",
     resultsCount: (n) => `${n} templates`,
     favAdd: "Add to favorites",
     favRemove: "Remove from favorites",
     useTemplate: "Customize",
-    emptyFavTitle: "No favorite templates yet",
-    emptyFavDesc: "Tap ♥ on any template card to keep your top picks here.",
+    emptyFavTitle: "No matching templates",
+    emptyFavDesc: "Try another search query or reset the category filter.",
     emptyFavCta: "Browse all templates",
     editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Customize Card",
@@ -711,11 +822,13 @@ const I18N = {
     fieldGreeting: "Greeting",
     fieldMessage: "Message",
     fieldSender: "From",
-    fieldFont: "Font",
+    fieldFont: "Font Library",
+    fieldFontWeight: "Weight",
+    fieldLetterSpacing: "Letter Spacing",
+    fieldLineHeight: "Line Height",
     fieldSize: "Size",
     fieldAlignment: "Alignment",
     fieldPalette: "Palette",
-    fieldBackground: "Custom Background",
     uploadBg: "Upload image",
     removeBg: "Remove background",
     bgError: "Failed to load image",
@@ -731,15 +844,17 @@ const I18N = {
     bgResetBtn: "Reset Background",
     bgResetToast: "Background reset to default",
     saveCard: "Save Card",
-    downloadPng: "Download PNG",
-    downloadGif: "Download GIF",
-    exportingGif: (pct) => `Rendering GIF... ${pct}%`,
+    exportProBtn: "Export Pro (PNG)",
+    exportModalTitle: "Export Pro — PNG Studio",
+    exportQuality: "Resolution & Quality",
+    exportPreviewLabel: "Export Preview",
+    exportConfirm: "Download PNG",
+    exportingState: "Rendering PNG...",
     shareCard: "Share",
     copiedToast: "Share link copied to clipboard",
     savedToast: "Card saved to My Cards",
     downloadedToast: "PNG downloaded",
-    gifDownloadedToast: "GIF downloaded",
-    gifErrorToast: "GIF export failed",
+    exportErrorToast: "PNG export failed",
     myCardsLabel: "PERSONAL ARCHIVE",
     myCardsTitle: "My Cards",
     myCardsFilterAll: "All",
@@ -753,6 +868,8 @@ const I18N = {
     animStudioLabel: "ANIMATED CARDS PRO",
     animStudioTitle: "Animation Studio",
     animEnabled: "Enable Animations",
+    animPause: "Pause",
+    animPlay: "Play",
     animPreset: "Animation Preset",
     animTextEffect: "Text Effect",
     animBgEffect: "Background Effect",
@@ -774,13 +891,7 @@ const I18N = {
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
     },
-    textureLabels: {
-      none: "None",
-      grid: "Grid",
-      dots: "Dots",
-      noise: "Noise",
-      diagonal: "Diagonal",
-    },
+    textureLabels: { none: "None", grid: "Grid", dots: "Dots", noise: "Noise", diagonal: "Diagonal" },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Choose a preset or fine-tune every color token",
     activeThemeLabel: "Active theme",
@@ -856,56 +967,59 @@ function readStorageTheme() {
         }
       }
     }
-    return {
-      presetId: preset.id,
-      isCustom: Boolean(parsed?.isCustom),
-      colors,
-    };
+    return { presetId: preset.id, isCustom: Boolean(parsed?.isCustom), colors };
   } catch {
     return fallback;
   }
 }
 
+function getFontMeta(fontId) {
+  return FONT_LIBRARY.find((f) => f.id === fontId) || FONT_LIBRARY[0];
+}
+
 function getCardId(card, index) {
   return String(card?.id ?? card?.cardId ?? `legacy-${index}`);
 }
-
 function getCardGreeting(card) {
   return card?.greeting ?? card?.title ?? card?.heading ?? "CARDLY";
 }
-
 function getCardMessage(card) {
   return card?.message ?? card?.text ?? card?.body ?? "";
 }
-
 function getCardRecipient(card) {
   return card?.recipient ?? card?.name ?? card?.to ?? "";
 }
-
 function getCardSender(card) {
   return card?.sender ?? card?.from ?? card?.author ?? "";
 }
-
 function getCardPalette(card) {
   const palette = card?.palette ?? card?.theme ?? card?.color ?? "birthday";
   return PALETTES.includes(palette) ? palette : "birthday";
 }
-
 function getCardFont(card) {
   const font = card?.font ?? card?.typography ?? "editorial";
-  return FONTS.includes(font) ? font : "editorial";
+  return FONT_IDS.includes(font) ? font : "editorial";
 }
-
+function getCardFontWeight(card) {
+  const w = Number(card?.fontWeight);
+  return FONT_WEIGHTS.includes(w) ? w : 600;
+}
+function getCardLetterSpacing(card) {
+  const v = Number(card?.letterSpacing);
+  return Number.isFinite(v) ? clamp(v, -2, 6) : 0;
+}
+function getCardLineHeight(card) {
+  const v = Number(card?.lineHeight);
+  return Number.isFinite(v) ? clamp(v, 1, 2.2) : 1.45;
+}
 function getCardSize(card) {
   const size = card?.size ?? "md";
   return SIZES.includes(size) ? size : "md";
 }
-
 function getCardAlignment(card) {
   const alignment = card?.alignment ?? "left";
   return ALIGNMENTS.includes(alignment) ? alignment : "left";
 }
-
 function getCardBackground(card) {
   return card?.background ?? card?.customBackground ?? null;
 }
@@ -922,9 +1036,7 @@ function getCardBgConfig(card) {
   }
   return {
     mode: ["preset", "solid", "gradient", "image"].includes(cfg.mode) ? cfg.mode : "preset",
-    presetId: BACKGROUND_PRESETS.some((p) => p.id === cfg.presetId)
-      ? cfg.presetId
-      : DEFAULT_BG_CONFIG.presetId,
+    presetId: BACKGROUND_PRESETS.some((p) => p.id === cfg.presetId) ? cfg.presetId : DEFAULT_BG_CONFIG.presetId,
     solidColor: isValidHex(cfg.solidColor || "") ? cfg.solidColor : DEFAULT_BG_CONFIG.solidColor,
     gradient: {
       type: cfg.gradient?.type === "radial" ? "radial" : "linear",
@@ -948,11 +1060,7 @@ function buildBackgroundCss(bgConfig, backgroundImage) {
       backgroundRepeat: "no-repeat",
     };
   }
-  if (cfg.mode === "solid") {
-    return {
-      background: cfg.solidColor,
-    };
-  }
+  if (cfg.mode === "solid") return { background: cfg.solidColor };
   if (cfg.mode === "gradient") {
     const { type, angle, from, via, to } = cfg.gradient;
     return {
@@ -963,9 +1071,7 @@ function buildBackgroundCss(bgConfig, backgroundImage) {
     };
   }
   const preset = BACKGROUND_PRESETS.find((p) => p.id === cfg.presetId) || BACKGROUND_PRESETS[0];
-  return {
-    background: preset.css,
-  };
+  return { background: preset.css };
 }
 
 function getCardPosition(card) {
@@ -981,6 +1087,7 @@ function getCardAnimation(card) {
   if (!anim || typeof anim !== "object") return { ...DEFAULT_ANIMATION };
   return {
     enabled: typeof anim.enabled === "boolean" ? anim.enabled : true,
+    paused: Boolean(anim.paused),
     preset: ANIMATION_PRESETS.includes(anim.preset) ? anim.preset : DEFAULT_ANIMATION.preset,
     textEffect: TEXT_ANIMATIONS.includes(anim.textEffect) ? anim.textEffect : DEFAULT_ANIMATION.textEffect,
     bgEffect: BG_ANIMATIONS.includes(anim.bgEffect) ? anim.bgEffect : DEFAULT_ANIMATION.bgEffect,
@@ -991,7 +1098,6 @@ function getCardAnimation(card) {
 function readLegacyMyCards() {
   const primary = readStorageArray(STORAGE_KEYS.cards);
   if (primary.length > 0) return primary;
-
   const fallbackKeys = ["cardly_saved_cards_v1", "cardly-cards", "cardly_cards"];
   for (const key of fallbackKeys) {
     const list = readStorageArray(key);
@@ -1013,12 +1119,16 @@ function buildDesignSnapshot(source) {
   const bgConfig = getCardBgConfig(source);
   return {
     name: source.name ?? source.recipient ?? "",
+    greeting: source.greeting ?? "",
     message: source.message ?? "",
     sender: source.sender ?? "",
-    palette: PALETTES.includes(source.palette) ? source.palette : "birthday",
-    font: FONTS.includes(source.font) ? source.font : "editorial",
-    size: SIZES.includes(source.size) ? source.size : "md",
-    alignment: ALIGNMENTS.includes(source.alignment) ? source.alignment : "left",
+    palette: getCardPalette(source),
+    font: getCardFont(source),
+    fontWeight: getCardFontWeight(source),
+    letterSpacing: getCardLetterSpacing(source),
+    lineHeight: getCardLineHeight(source),
+    size: getCardSize(source),
+    alignment: getCardAlignment(source),
     background: source.background ?? null,
     bgConfig,
     position: { x: pos.x, y: pos.y },
@@ -1036,8 +1146,10 @@ export default function App() {
   const [activityLog, setActivityLog] = useState(() => readStorageArray(STORAGE_KEYS.activity));
 
   const [galleryFilter, setGalleryFilter] = useState("all");
-  const [myCardsFilter, setMyCardsFilter] = useState("all");
+  const [gallerySearch, setGallerySearch] = useState("");
+  const [previewTemplate, setPreviewTemplate] = useState(null);
 
+  const [myCardsFilter, setMyCardsFilter] = useState("all");
   const [favoriteTemplateIds, setFavoriteTemplateIds] = useState(() =>
     readStorageArray(STORAGE_KEYS.favoriteTemplates).map(String)
   );
@@ -1056,6 +1168,9 @@ export default function App() {
       message: first.message.KZ,
       sender: "",
       font: first.font,
+      fontWeight: 600,
+      letterSpacing: 0,
+      lineHeight: 1.45,
       size: "md",
       alignment: "left",
       palette: first.palette,
@@ -1068,16 +1183,16 @@ export default function App() {
     };
   });
 
-  const [history, setHistory] = useState(() => ({
-    past: [],
-    future: [],
-  }));
-
+  const [history, setHistory] = useState(() => ({ past: [], future: [] }));
   const [previewDevice, setPreviewDevice] = useState("desktop");
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
-  const [gifProgress, setGifProgress] = useState(null);
+
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportScale, setExportScale] = useState(2);
+  const [exportPreviewUrl, setExportPreviewUrl] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
 
   const [toast, setToast] = useState("");
   const fileInputRef = useRef(null);
@@ -1088,57 +1203,25 @@ export default function App() {
   const t = I18N[lang];
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.lang, lang);
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.lang, lang); } catch {}
   }, [lang]);
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(themeState));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(themeState)); } catch {}
   }, [themeState]);
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.favoriteTemplates, JSON.stringify(favoriteTemplateIds));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.favoriteTemplates, JSON.stringify(favoriteTemplateIds)); } catch {}
   }, [favoriteTemplateIds]);
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.favoriteCards, JSON.stringify(favoriteCardIds));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.favoriteCards, JSON.stringify(favoriteCardIds)); } catch {}
   }, [favoriteCardIds]);
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.cards, JSON.stringify(savedCards));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.cards, JSON.stringify(savedCards)); } catch {}
   }, [savedCards]);
-
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.activity, JSON.stringify(activityLog));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_KEYS.activity, JSON.stringify(activityLog)); } catch {}
   }, [activityLog]);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
+  useEffect(() => () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
   }, []);
 
   const showToast = (msg) => {
@@ -1148,13 +1231,10 @@ export default function App() {
   };
 
   const pushActivity = (type, title) => {
-    const entry = {
-      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      type,
-      title: title || "CARDLY",
-      timestamp: new Date().toISOString(),
-    };
-    setActivityLog((prev) => [entry, ...prev].slice(0, 20));
+    setActivityLog((prev) => [
+      { id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, type, title: title || "CARDLY", timestamp: new Date().toISOString() },
+      ...prev,
+    ].slice(0, 20));
   };
 
   const activePreset = THEME_PRESETS[themeState.presetId] || THEME_PRESETS.dark;
@@ -1165,8 +1245,7 @@ export default function App() {
     const r = parseInt(hex.slice(1, 3), 16);
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.62;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
   }, [themeState]);
 
   const themeCssVars = useMemo(() => {
@@ -1192,17 +1271,13 @@ export default function App() {
   const dashboardMetrics = useMemo(() => {
     const paletteCounts = Object.fromEntries(PALETTES.map((p) => [p, 0]));
     let animatedCount = 0;
-
     for (const card of savedCards) {
       const p = getCardPalette(card);
       paletteCounts[p] = (paletteCounts[p] || 0) + 1;
       if (getCardAnimation(card).enabled) animatedCount += 1;
     }
-
     const totalSaved = savedCards.length;
     const totalCreated = Math.max(totalSaved, activityLog.filter((a) => a.type === "saved").length);
-    const maxPaletteCount = Math.max(1, ...Object.values(paletteCounts));
-
     return {
       totalCreated,
       totalSaved,
@@ -1211,7 +1286,7 @@ export default function App() {
       animatedCount,
       animatedPct: totalSaved > 0 ? Math.round((animatedCount / totalSaved) * 100) : 0,
       paletteCounts,
-      maxPaletteCount,
+      maxPaletteCount: Math.max(1, ...Object.values(paletteCounts)),
       recentCards: savedCards.slice(0, 3),
     };
   }, [savedCards, activityLog, favoriteTemplateIds.length, favoriteCardIds.length]);
@@ -1220,11 +1295,7 @@ export default function App() {
     const preset = THEME_PRESETS[presetId];
     if (!preset) return;
     const nextColors = { ...preset.colors };
-    setThemeState({
-      presetId: preset.id,
-      isCustom: false,
-      colors: nextColors,
-    });
+    setThemeState({ presetId: preset.id, isCustom: false, colors: nextColors });
     setThemeDraftHex(nextColors);
   };
 
@@ -1232,21 +1303,13 @@ export default function App() {
     setThemeDraftHex((prev) => ({ ...prev, [key]: rawValue }));
     const normalized = rawValue.startsWith("#") ? rawValue : `#${rawValue}`;
     if (isValidHex(normalized)) {
-      setThemeState((prev) => ({
-        ...prev,
-        isCustom: true,
-        colors: { ...prev.colors, [key]: normalized },
-      }));
+      setThemeState((prev) => ({ ...prev, isCustom: true, colors: { ...prev.colors, [key]: normalized } }));
     }
   };
 
   const resetThemeToDefault = () => {
     const defaultColors = { ...THEME_PRESETS.dark.colors };
-    setThemeState({
-      presetId: "dark",
-      isCustom: false,
-      colors: defaultColors,
-    });
+    setThemeState({ presetId: "dark", isCustom: false, colors: defaultColors });
     setThemeDraftHex(defaultColors);
     showToast(t.themeResetToast);
   };
@@ -1258,10 +1321,7 @@ export default function App() {
         const prevSnap = buildDesignSnapshot(prevDraft);
         const nextSnap = buildDesignSnapshot(nextDraft);
         if (JSON.stringify(prevSnap) !== JSON.stringify(nextSnap)) {
-          setHistory((h) => ({
-            past: [...h.past.slice(-49), prevSnap],
-            future: [],
-          }));
+          setHistory((h) => ({ past: [...h.past.slice(-49), prevSnap], future: [] }));
         }
       }
       return nextDraft;
@@ -1276,11 +1336,7 @@ export default function App() {
         ...patch,
         gradient: patch.gradient ? { ...current.gradient, ...patch.gradient } : current.gradient,
       };
-      return {
-        ...prev,
-        background: nextCfg.mode === "image" ? nextCfg.image : null,
-        bgConfig: nextCfg,
-      };
+      return { ...prev, background: nextCfg.mode === "image" ? nextCfg.image : null, bgConfig: nextCfg };
     });
   };
 
@@ -1289,13 +1345,7 @@ export default function App() {
       ...prev,
       palette: preset.palette,
       background: null,
-      bgConfig: {
-        ...getCardBgConfig(prev),
-        mode: "preset",
-        presetId: preset.id,
-        gradient: { ...preset.gradient },
-        image: null,
-      },
+      bgConfig: { ...getCardBgConfig(prev), mode: "preset", presetId: preset.id, gradient: { ...preset.gradient }, image: null },
     }));
   };
 
@@ -1309,10 +1359,7 @@ export default function App() {
   };
 
   const updateAnimation = (patch) => {
-    commitDraftChange((prev) => ({
-      ...prev,
-      animation: { ...prev.animation, ...patch },
-    }));
+    commitDraftChange((prev) => ({ ...prev, animation: { ...prev.animation, ...patch } }));
     setReplayKey((k) => k + 1);
   };
 
@@ -1324,6 +1371,7 @@ export default function App() {
       animation: {
         ...prev.animation,
         enabled: true,
+        paused: false,
         preset,
         textEffect: isTextPreset ? preset : prev.animation.textEffect,
         bgEffect: isBgPreset ? preset : prev.animation.bgEffect,
@@ -1333,10 +1381,7 @@ export default function App() {
   };
 
   const resetAnimationSettings = () => {
-    commitDraftChange((prev) => ({
-      ...prev,
-      animation: { ...DEFAULT_ANIMATION },
-    }));
+    commitDraftChange((prev) => ({ ...prev, animation: { ...DEFAULT_ANIMATION } }));
     setReplayKey((k) => k + 1);
     showToast(t.animResetToast);
   };
@@ -1353,10 +1398,7 @@ export default function App() {
         animation: { ...previousSnap.animation },
         bgConfig: getCardBgConfig(previousSnap),
       }));
-      return {
-        past: h.past.slice(0, -1),
-        future: [currentSnap, ...h.future],
-      };
+      return { past: h.past.slice(0, -1), future: [currentSnap, ...h.future] };
     });
   };
 
@@ -1372,17 +1414,16 @@ export default function App() {
         animation: { ...nextSnap.animation },
         bgConfig: getCardBgConfig(nextSnap),
       }));
-      return {
-        past: [...h.past, currentSnap],
-        future: h.future.slice(1),
-      };
+      return { past: [...h.past, currentSnap], future: h.future.slice(1) };
     });
   };
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === "Escape" && isThemeStudioOpen) {
+      if (e.key === "Escape") {
         setIsThemeStudioOpen(false);
+        setPreviewTemplate(null);
+        setIsExportModalOpen(false);
         return;
       }
       const isMod = e.ctrlKey || e.metaKey;
@@ -1421,10 +1462,8 @@ export default function App() {
   const handleDragPointerMove = (e) => {
     const drag = dragStartRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    const dxPct = ((e.clientX - drag.startX) / drag.rectW) * 100;
-    const dyPct = ((e.clientY - drag.startY) / drag.rectH) * 100;
-    const nextX = clamp(drag.originX + dxPct, 12, 88);
-    const nextY = clamp(drag.originY + dyPct, 24, 86);
+    const nextX = clamp(drag.originX + ((e.clientX - drag.startX) / drag.rectW) * 100, 12, 88);
+    const nextY = clamp(drag.originY + ((e.clientY - drag.startY) / drag.rectH) * 100, 24, 86);
     setDraft((prev) => ({ ...prev, position: { x: nextX, y: nextY } }));
   };
 
@@ -1435,16 +1474,11 @@ export default function App() {
     setIsDragging(false);
     const afterSnap = buildDesignSnapshot(draft);
     if (JSON.stringify(drag.beforeDragSnap) !== JSON.stringify(afterSnap)) {
-      setHistory((h) => ({
-        past: [...h.past.slice(-49), drag.beforeDragSnap],
-        future: [],
-      }));
+      setHistory((h) => ({ past: [...h.past.slice(-49), drag.beforeDragSnap], future: [] }));
     }
   };
 
-  const handleCenterPosition = () => {
-    commitDraftChange({ position: { ...DEFAULT_POSITION } });
-  };
+  const handleCenterPosition = () => commitDraftChange({ position: { ...DEFAULT_POSITION } });
 
   const handleBackgroundUpload = (e) => {
     const file = e.target.files?.[0];
@@ -1455,11 +1489,7 @@ export default function App() {
         commitDraftChange((prev) => ({
           ...prev,
           background: reader.result,
-          bgConfig: {
-            ...getCardBgConfig(prev),
-            mode: "image",
-            image: reader.result,
-          },
+          bgConfig: { ...getCardBgConfig(prev), mode: "image", image: reader.result },
         }));
       }
     };
@@ -1472,60 +1502,66 @@ export default function App() {
     commitDraftChange((prev) => ({
       ...prev,
       background: null,
-      bgConfig: {
-        ...getCardBgConfig(prev),
-        mode: "preset",
-        image: null,
-      },
+      bgConfig: { ...getCardBgConfig(prev), mode: "preset", image: null },
     }));
   };
 
   const toggleTemplateFavorite = (templateId, e) => {
     if (e) e.stopPropagation();
     const id = String(templateId);
-    setFavoriteTemplateIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setFavoriteTemplateIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
   const toggleCardFavorite = (cardId, e) => {
     if (e) e.stopPropagation();
     const id = String(cardId);
-    setFavoriteCardIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setFavoriteCardIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
   const visibleTemplates = useMemo(() => {
-    if (galleryFilter === "favorites") {
-      return TEMPLATES.filter((tpl) => favoriteTemplateIds.includes(String(tpl.id)));
-    }
-    return TEMPLATES;
-  }, [galleryFilter, favoriteTemplateIds]);
+    const q = gallerySearch.trim().toLowerCase();
+    return TEMPLATES.filter((tpl) => {
+      if (galleryFilter === "favorites" && !favoriteTemplateIds.includes(String(tpl.id))) return false;
+      if (galleryFilter !== "all" && galleryFilter !== "favorites" && tpl.category !== galleryFilter) return false;
+      if (!q) return true;
+      const hay = [
+        tpl.tag,
+        tpl.category,
+        tpl.title.KZ,
+        tpl.title.RU,
+        tpl.title.EN,
+        tpl.subtitle.KZ,
+        tpl.subtitle.RU,
+        tpl.subtitle.EN,
+        tpl.greeting[lang] || tpl.greeting.EN,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [galleryFilter, gallerySearch, favoriteTemplateIds, lang]);
 
   const visibleSavedCards = useMemo(() => {
-    const normalized = savedCards.map((card, index) => ({
-      raw: card,
-      id: getCardId(card, index),
-    }));
-    if (myCardsFilter === "favorites") {
-      return normalized.filter((item) => favoriteCardIds.includes(item.id));
-    }
+    const normalized = savedCards.map((card, index) => ({ raw: card, id: getCardId(card, index) }));
+    if (myCardsFilter === "favorites") return normalized.filter((item) => favoriteCardIds.includes(item.id));
     return normalized;
   }, [myCardsFilter, savedCards, favoriteCardIds]);
 
   const applyTemplateToEditor = (tpl) => {
     setActiveTemplateId(tpl.id);
+    setPreviewTemplate(null);
     commitDraftChange((prev) => ({
       ...prev,
       id: null,
       greeting: tpl.greeting[lang] || tpl.greeting.KZ,
       message: tpl.message[lang] || tpl.message.KZ,
       font: tpl.font,
-      palette: tpl.palette,
       position: { ...DEFAULT_POSITION },
       tag: tpl.tag,
       symbol: tpl.symbol,
+      bgConfig: { ...getCardBgConfig(prev), mode: "preset", image: null },
+      background: null,
+      palette: tpl.palette,
     }));
     setReplayKey((k) => k + 1);
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
@@ -1546,6 +1582,9 @@ export default function App() {
       message: draft.message.trim() || t.heroDesc,
       sender: draft.sender.trim(),
       font: draft.font,
+      fontWeight: draft.fontWeight,
+      letterSpacing: draft.letterSpacing,
+      lineHeight: draft.lineHeight,
       size: draft.size,
       alignment: draft.alignment,
       palette: draft.palette,
@@ -1572,13 +1611,16 @@ export default function App() {
   };
 
   const handleOpenSavedCard = (card, index) => {
-    const nextDraft = {
+    setDraft({
       id: getCardId(card, index),
       name: getCardRecipient(card),
       greeting: getCardGreeting(card),
       message: getCardMessage(card),
       sender: getCardSender(card),
       font: getCardFont(card),
+      fontWeight: getCardFontWeight(card),
+      letterSpacing: getCardLetterSpacing(card),
+      lineHeight: getCardLineHeight(card),
       size: getCardSize(card),
       alignment: getCardAlignment(card),
       palette: getCardPalette(card),
@@ -1588,8 +1630,7 @@ export default function App() {
       animation: getCardAnimation(card),
       tag: card?.tag || "CUSTOM",
       symbol: card?.symbol || "✦",
-    };
-    setDraft(nextDraft);
+    });
     setHistory({ past: [], future: [] });
     setReplayKey((k) => k + 1);
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
@@ -1600,9 +1641,7 @@ export default function App() {
     const target = savedCards.find((item, i) => getCardId(item, i) === targetId);
     setSavedCards((prev) => prev.filter((item, i) => getCardId(item, i) !== targetId));
     setFavoriteCardIds((prev) => prev.filter((id) => String(id) !== targetId));
-    if (draft.id && String(draft.id) === targetId) {
-      setDraft((prev) => ({ ...prev, id: null }));
-    }
+    if (draft.id && String(draft.id) === targetId) setDraft((prev) => ({ ...prev, id: null }));
     pushActivity("deleted", target ? getCardGreeting(target) : targetId);
   };
 
@@ -1616,14 +1655,17 @@ export default function App() {
     ctx.closePath();
   };
 
-  const renderCardFrame = (canvas, bgImage, phase) => {
+  const activeBgConfig = getCardBgConfig(draft);
+
+  const renderExportCanvas = (bgImage, scaleFactor) => {
+    const spec = EXPORT_SCALES.find((s) => s.id === scaleFactor) || EXPORT_SCALES[0];
+    const canvas = document.createElement("canvas");
+    canvas.width = spec.width;
+    canvas.height = spec.height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) throw new Error("Canvas context unavailable");
 
-    const anim = draft.animation || DEFAULT_ANIMATION;
-    const isAnim = anim.enabled;
-    const bgConfig = getCardBgConfig(draft);
-
+    const k = spec.width / 1080;
     const paletteGradients = {
       birthday: ["#48265e", "#17152c"],
       love: ["#542442", "#211328"],
@@ -1634,37 +1676,32 @@ export default function App() {
     };
     const [c1, c2] = paletteGradients[draft.palette] || paletteGradients.birthday;
 
-    const shift = isAnim && anim.bgEffect === "gradientFlow" ? Math.sin(phase * Math.PI * 2) * 140 : 0;
-
-    if (bgConfig.mode === "solid" && isValidHex(bgConfig.solidColor)) {
-      ctx.fillStyle = bgConfig.solidColor;
+    if (activeBgConfig.mode === "solid" && isValidHex(activeBgConfig.solidColor)) {
+      ctx.fillStyle = activeBgConfig.solidColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else if (bgConfig.mode === "gradient") {
-      const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
-      grad.addColorStop(0, bgConfig.gradient.from);
-      grad.addColorStop(0.5, bgConfig.gradient.via);
-      grad.addColorStop(1, bgConfig.gradient.to);
+    } else if (activeBgConfig.mode === "gradient") {
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, activeBgConfig.gradient.from);
+      grad.addColorStop(0.5, activeBgConfig.gradient.via);
+      grad.addColorStop(1, activeBgConfig.gradient.to);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
-      const preset = BACKGROUND_PRESETS.find((p) => p.id === bgConfig.presetId);
-      const startColor = preset?.gradient?.from || c1;
-      const endColor = preset?.gradient?.to || c2;
-      const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
-      grad.addColorStop(0, startColor);
-      grad.addColorStop(1, endColor);
+      const preset = BACKGROUND_PRESETS.find((p) => p.id === activeBgConfig.presetId);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, preset?.gradient?.from || c1);
+      grad.addColorStop(1, preset?.gradient?.to || c2);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    if (bgImage && bgConfig.mode === "image") {
+    if (bgImage && activeBgConfig.mode === "image") {
       const imgRatio = bgImage.width / bgImage.height;
       const canvasRatio = canvas.width / canvas.height;
       let drawW = canvas.width;
       let drawH = canvas.height;
       let offsetX = 0;
       let offsetY = 0;
-
       if (imgRatio > canvasRatio) {
         drawW = canvas.height * imgRatio;
         offsetX = (canvas.width - drawW) / 2;
@@ -1673,234 +1710,134 @@ export default function App() {
         offsetY = (canvas.height - drawH) / 2;
       }
       ctx.drawImage(bgImage, offsetX, offsetY, drawW, drawH);
-
       const overlay = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      overlay.addColorStop(0, "rgba(9, 10, 18, 0.45)");
-      overlay.addColorStop(1, "rgba(9, 10, 18, 0.78)");
+      overlay.addColorStop(0, "rgba(9, 10, 18, 0.44)");
+      overlay.addColorStop(1, "rgba(9, 10, 18, 0.8)");
       ctx.fillStyle = overlay;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else if (bgConfig.mode === "preset") {
+    } else if (activeBgConfig.mode === "preset") {
       ctx.fillStyle = hexToRgba(themeState.colors.accent, 0.22);
       ctx.beginPath();
-      ctx.arc(880, 260, 280, 0, Math.PI * 2);
+      ctx.arc(880 * k, 260 * k, 280 * k, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    if (isAnim && anim.bgEffect === "sparkles") {
-      const dots = [
-        [180, 280, 5],
-        [820, 360, 6],
-        [440, 880, 4],
-        [920, 1020, 5],
-        [260, 1140, 4],
-      ];
-      for (let i = 0; i < dots.length; i += 1) {
-        const [dx, dy, r] = dots[i];
-        const alpha = 0.35 + 0.6 * Math.abs(Math.sin(phase * Math.PI * 2 + i));
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(dx, dy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    if (isAnim && anim.bgEffect === "confetti") {
-      const colors = ["#ff79c6", "#67e8f9", "#fde047", "#c084fc"];
-      for (let i = 0; i < 18; i += 1) {
-        const cx = ((i * 137) % (canvas.width - 140)) + 70;
-        const cy = ((i * 193 + phase * 320) % (canvas.height - 140)) + 70;
-        ctx.fillStyle = colors[i % colors.length];
-        ctx.fillRect(cx, cy, 18, 8);
-      }
-    }
-
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
-    ctx.lineWidth = 3;
-    drawRoundedRect(ctx, 56, 56, canvas.width - 112, canvas.height - 112, 24);
+    ctx.lineWidth = 3 * k;
+    drawRoundedRect(ctx, 56 * k, 56 * k, canvas.width - 112 * k, canvas.height - 112 * k, 24 * k);
     ctx.stroke();
 
-    const align = draft.alignment || "left";
-    const anchorX = clamp((draft.position.x / 100) * canvas.width, 120, canvas.width - 120);
-    const floatOffset =
-      isAnim && (anim.textEffect === "floating" || anim.bgEffect === "floating")
-        ? Math.sin(phase * Math.PI * 2) * 18
-        : 0;
-    const anchorY = clamp((draft.position.y / 100) * canvas.height + floatOffset, 260, canvas.height - 260);
-
-    const sizeMap = {
-      sm: { title: 62, body: 32 },
-      md: { title: 76, body: 38 },
-      lg: { title: 94, body: 44 },
-    };
-    const sizes = sizeMap[draft.size] || sizeMap.md;
-
-    let scaleFactor = 1;
-    if (isAnim && anim.textEffect === "heartbeat") {
-      scaleFactor = 1 + Math.sin(phase * Math.PI * 2) * 0.04;
-    } else if (isAnim && anim.textEffect === "zoomIn") {
-      scaleFactor = 0.92 + Math.min(1, phase * 1.4) * 0.08;
-    }
-
-    const fadeAlpha =
-      isAnim && (anim.textEffect === "fadeIn" || anim.textEffect === "slideUp")
-        ? Math.min(1, 0.35 + phase * 1.2)
-        : 1;
+    const fontMeta = getFontMeta(draft.font);
+    const sizeMap = { sm: 62, md: 76, lg: 94 };
+    const titleSize = Math.round((sizeMap[draft.size] || 76) * k);
+    const bodySize = Math.round(38 * k);
+    const anchorX = clamp((draft.position.x / 100) * canvas.width, 120 * k, canvas.width - 120 * k);
+    const anchorY = clamp((draft.position.y / 100) * canvas.height, 260 * k, canvas.height - 260 * k);
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#f5f3ff";
-    ctx.font = "700 28px Inter, sans-serif";
-    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110, 145);
+    ctx.font = `700 ${Math.round(28 * k)}px Inter, sans-serif`;
+    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110 * k, 145 * k);
 
     ctx.save();
     ctx.translate(anchorX, anchorY);
-    ctx.scale(scaleFactor, scaleFactor);
-    ctx.globalAlpha = fadeAlpha;
-    ctx.textAlign = align;
+    ctx.textAlign = draft.alignment || "left";
+    if ("letterSpacing" in ctx) {
+      ctx.letterSpacing = `${draft.letterSpacing * k}px`;
+    }
 
     let cursorY = 0;
-
     if (draft.name) {
-      ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, 0, -120);
+      ctx.font = `500 ${Math.round(30 * k)}px Inter, sans-serif`;
+      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, 0, -120 * k);
     }
 
-    const fullGreeting = draft.greeting || t.heroTitleTop;
-    const visibleGreeting =
-      isAnim && anim.textEffect === "typewriter"
-        ? fullGreeting.slice(0, Math.max(1, Math.ceil(fullGreeting.length * Math.min(1, phase * 1.35))))
-        : fullGreeting;
-
-    if (isAnim && anim.textEffect === "glow") {
-      ctx.shadowColor = themeState.colors.accent;
-      ctx.shadowBlur = 18 + Math.sin(phase * Math.PI * 2) * 14;
-    }
-
-    ctx.font =
-      draft.font === "script"
-        ? `italic ${sizes.title}px Georgia, serif`
-        : draft.font === "modern"
-          ? `700 ${sizes.title}px Inter, sans-serif`
-          : `${sizes.title}px Georgia, serif`;
-    ctx.fillText(visibleGreeting, 0, cursorY);
-    ctx.shadowBlur = 0;
+    ctx.font = fontMeta.canvasTitle
+      .replace("{size}", String(titleSize))
+      .replace("{weight}", String(draft.fontWeight));
+    ctx.fillText(draft.greeting || t.heroTitleTop, 0, cursorY);
 
     ctx.fillStyle = "rgba(245,243,255,0.92)";
-    ctx.font = `400 ${sizes.body}px Inter, sans-serif`;
+    ctx.font = `400 ${bodySize}px Inter, sans-serif`;
     const words = (draft.message || "").split(" ");
     let line = "";
-    cursorY += sizes.title * 0.9;
+    cursorY += titleSize * 0.92;
+    const stepY = bodySize * draft.lineHeight;
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > 820) {
+      if (ctx.measureText(test).width > 820 * k) {
         ctx.fillText(line, 0, cursorY);
         line = word;
-        cursorY += sizes.body * 1.45;
+        cursorY += stepY;
       } else {
         line = test;
       }
     }
     if (line) {
       ctx.fillText(line, 0, cursorY);
-      cursorY += sizes.body * 1.45;
+      cursorY += stepY;
     }
 
     if (draft.sender) {
       ctx.fillStyle = "#f5f3ff";
-      ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, 0, cursorY + 18);
+      ctx.font = `500 ${Math.round(30 * k)}px Inter, sans-serif`;
+      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, 0, cursorY + 18 * k);
     }
 
     ctx.restore();
+    return canvas.toDataURL("image/png");
   };
 
-  const renderCanvasExport = (bgImage) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1350;
-    renderCardFrame(canvas, bgImage, 1);
-
-    const link = document.createElement("a");
-    link.download = `cardly-${Date.now()}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-    pushActivity("png", draft.greeting || "CARDLY");
-    showToast(t.downloadedToast);
-  };
-
-  const activeBgConfig = getCardBgConfig(draft);
-
-  const handleDownloadPng = () => {
-    const imgSrc = activeBgConfig.mode === "image" ? activeBgConfig.image : draft.background;
-    if (!imgSrc) {
-      renderCanvasExport(null);
-      return;
-    }
-    const img = new Image();
-    img.onload = () => renderCanvasExport(img);
-    img.onerror = () => renderCanvasExport(null);
-    img.src = imgSrc;
-  };
-
-  const exportAnimatedGif = (bgImage) => {
-    if (gifProgress !== null) return;
-    const frameCount = 12;
-    const frames = [];
-    const canvas = document.createElement("canvas");
-    canvas.width = 540;
-    canvas.height = 675;
-
-    for (let i = 0; i < frameCount; i += 1) {
-      const phase = i / frameCount;
-      renderCardFrame(canvas, bgImage, phase);
-      frames.push(canvas.toDataURL("image/png"));
-    }
-
-    const speedIntervalMap = { slow: 0.22, normal: 0.14, fast: 0.08 };
-    const interval = speedIntervalMap[draft.animation?.speed] || 0.14;
-
-    setGifProgress(15);
-    showToast(t.exportingGif(15));
-
-    gifshot.createGIF(
-      {
-        images: frames,
-        gifWidth: 540,
-        gifHeight: 675,
-        interval,
-        numWorkers: 2,
-        progressCallback: (captureProgress) => {
-          const pct = Math.min(99, Math.max(20, Math.round(captureProgress * 100)));
-          setGifProgress(pct);
-        },
-      },
-      (obj) => {
-        if (obj?.error || !obj?.image) {
-          setGifProgress(null);
-          showToast(t.gifErrorToast);
-          return;
+  const generateExportPreview = async (scaleFactor) => {
+    setIsExporting(true);
+    try {
+      const imgSrc = activeBgConfig.mode === "image" ? activeBgConfig.image : draft.background;
+      const run = (img) => {
+        try {
+          const url = renderExportCanvas(img, scaleFactor);
+          setExportPreviewUrl(url);
+        } catch {
+          showToast(t.exportErrorToast);
+        } finally {
+          setIsExporting(false);
         }
-        const link = document.createElement("a");
-        link.download = `cardly-${Date.now()}.gif`;
-        link.href = obj.image;
-        link.click();
-        setGifProgress(null);
-        pushActivity("gif", draft.greeting || "CARDLY");
-        showToast(t.gifDownloadedToast);
+      };
+      if (!imgSrc) {
+        run(null);
+        return;
       }
-    );
+      const img = new Image();
+      img.onload = () => run(img);
+      img.onerror = () => run(null);
+      img.src = imgSrc;
+    } catch {
+      setIsExporting(false);
+      showToast(t.exportErrorToast);
+    }
   };
 
-  const handleDownloadGif = () => {
-    if (gifProgress !== null) return;
-    const imgSrc = activeBgConfig.mode === "image" ? activeBgConfig.image : draft.background;
-    if (!imgSrc) {
-      exportAnimatedGif(null);
+  const openExportProModal = () => {
+    setIsExportModalOpen(true);
+    generateExportPreview(exportScale);
+  };
+
+  const handleExportScaleChange = (nextScale) => {
+    setExportScale(nextScale);
+    generateExportPreview(nextScale);
+  };
+
+  const handleConfirmPngExport = () => {
+    if (!exportPreviewUrl) {
+      generateExportPreview(exportScale);
       return;
     }
-    const img = new Image();
-    img.onload = () => exportAnimatedGif(img);
-    img.onerror = () => exportAnimatedGif(null);
-    img.src = imgSrc;
+    const link = document.createElement("a");
+    link.download = `cardly-${exportScale}x-${Date.now()}.png`;
+    link.href = exportPreviewUrl;
+    link.click();
+    pushActivity("png", `${draft.greeting || "CARDLY"} (${exportScale}x)`);
+    showToast(t.downloadedToast);
+    setIsExportModalOpen(false);
   };
 
   const handleShareCard = async () => {
@@ -1914,6 +1851,9 @@ export default function App() {
             s: draft.sender,
             p: draft.palette,
             f: draft.font,
+            fw: draft.fontWeight,
+            ls: draft.letterSpacing,
+            lh: draft.lineHeight,
             z: draft.size,
             a: draft.alignment,
             x: Math.round(draft.position.x),
@@ -1925,9 +1865,7 @@ export default function App() {
     );
     const shareUrl = `${window.location.origin}${window.location.pathname}#card=${payload}`;
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-      }
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl);
       showToast(t.copiedToast);
     } catch {
       showToast(shareUrl);
@@ -1936,6 +1874,7 @@ export default function App() {
 
   const activeTemplate = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
   const draftAnim = draft.animation || DEFAULT_ANIMATION;
+  const activeFontMeta = getFontMeta(draft.font);
 
   const previewStyle = {
     transform: `scale(${zoom})`,
@@ -1947,6 +1886,11 @@ export default function App() {
     left: `${draft.position.x}%`,
     top: `${draft.position.y}%`,
     transform: "translate(-50%, -50%)",
+    fontFamily: activeFontMeta.family,
+    fontWeight: draft.fontWeight,
+    fontStyle: activeFontMeta.italic ? "italic" : "normal",
+    letterSpacing: `${draft.letterSpacing}px`,
+    lineHeight: draft.lineHeight,
   };
 
   const colorFields = [
@@ -1960,25 +1904,14 @@ export default function App() {
   ];
 
   const previewAnimClass = draftAnim.enabled
-    ? `anim-enabled anim-speed-${draftAnim.speed} anim-bg-${draftAnim.bgEffect} anim-preset-${draftAnim.preset}`
+    ? `anim-enabled ${draftAnim.paused ? "anim-paused" : ""} anim-speed-${draftAnim.speed} anim-bg-${draftAnim.bgEffect} anim-preset-${draftAnim.preset}`
     : "anim-disabled";
 
-  const previewTextAnimClass = draftAnim.enabled
-    ? `anim-text-${draftAnim.textEffect}`
-    : "";
-
-  const activityLabelMap = {
-    saved: t.actSaved,
-    png: t.actPng,
-    gif: t.actGif,
-    deleted: t.actDeleted,
-  };
+  const previewTextAnimClass = draftAnim.enabled ? `anim-text-${draftAnim.textEffect}` : "";
+  const activityLabelMap = { saved: t.actSaved, png: t.actPng, deleted: t.actDeleted };
 
   return (
-    <div
-      style={themeCssVars}
-      className={`app ${isLightTheme ? "theme-light" : "theme-dark"}`}
-    >
+    <div style={themeCssVars} className={`app ${isLightTheme ? "theme-light" : "theme-dark"}`}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
 
@@ -1988,24 +1921,15 @@ export default function App() {
           <span>CARDLY</span>
           <span className="logo-dot">.</span>
         </a>
-
         <nav className="nav-links">
           <a href="#dashboard">{t.navDashboard}</a>
           <a href="#gallery">{t.navGallery}</a>
           <a href="#my-cards">{t.navMyCards}</a>
           <a href="#about">{t.navAbout}</a>
         </nav>
-
         <div className="nav-actions">
-          <button
-            type="button"
-            className="theme-studio-trigger"
-            onClick={() => setIsThemeStudioOpen(true)}
-          >
-            <span
-              className="theme-dot"
-              style={{ background: themeState.colors.accent }}
-            />
+          <button type="button" className="theme-studio-trigger" onClick={() => setIsThemeStudioOpen(true)}>
+            <span className="theme-dot" style={{ background: themeState.colors.accent }} />
             <span>{t.themeStudioBtn}</span>
           </button>
           <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
@@ -2020,13 +1944,7 @@ export default function App() {
       </header>
 
       {isThemeStudioOpen && (
-        <div
-          className="theme-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.themeStudioTitle}
-          onClick={() => setIsThemeStudioOpen(false)}
-        >
+        <div className="theme-drawer-backdrop" role="dialog" aria-modal="true" onClick={() => setIsThemeStudioOpen(false)}>
           <aside className="theme-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="theme-drawer-header">
               <div>
@@ -2034,23 +1952,14 @@ export default function App() {
                 <h3>{t.themeStudioTitle}</h3>
                 <p>{t.themeStudioSubtitle}</p>
               </div>
-              <button
-                type="button"
-                className="ghost-btn small"
-                onClick={() => setIsThemeStudioOpen(false)}
-              >
+              <button type="button" className="ghost-btn small" onClick={() => setIsThemeStudioOpen(false)}>
                 {t.closeStudio} ✕
               </button>
             </div>
-
             <div className="theme-active-banner">
               <span>{t.activeThemeLabel}:</span>
-              <strong>
-                {activePreset.label[lang] || activePreset.label.EN}
-                {themeState.isCustom ? " · Custom" : ""}
-              </strong>
+              <strong>{activePreset.label[lang] || activePreset.label.EN}{themeState.isCustom ? " · Custom" : ""}</strong>
             </div>
-
             <div className="theme-block">
               <div className="theme-block-title">{t.presetsLabel}</div>
               <div className="theme-preset-grid">
@@ -2058,178 +1967,129 @@ export default function App() {
                   const preset = THEME_PRESETS[presetId];
                   const isSelected = themeState.presetId === presetId && !themeState.isCustom;
                   return (
-                    <button
-                      key={presetId}
-                      type="button"
-                      className={`theme-preset-card ${isSelected ? "active" : ""}`}
-                      onClick={() => applyThemePreset(presetId)}
-                    >
-                      <div
-                        className="theme-swatch"
-                        style={{
-                          background: `linear-gradient(135deg, ${preset.colors.background}, ${preset.colors.primary}, ${preset.colors.accent})`,
-                        }}
-                      />
+                    <button key={presetId} type="button" className={`theme-preset-card ${isSelected ? "active" : ""}`} onClick={() => applyThemePreset(presetId)}>
+                      <div className="theme-swatch" style={{ background: `linear-gradient(135deg, ${preset.colors.background}, ${preset.colors.primary}, ${preset.colors.accent})` }} />
                       <span>{preset.label[lang] || preset.label.EN}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
             <div className="theme-block">
               <div className="theme-block-title">{t.customColorsLabel}</div>
               <div className="color-editor-list">
-                {colorFields.map(({ key, label }) => {
-                  const activeHex = themeState.colors[key];
-                  const draftHex = themeDraftHex[key] ?? activeHex;
-                  return (
-                    <div key={key} className="color-editor-row">
-                      <span>{label}</span>
-                      <div className="color-inputs">
-                        <input
-                          type="color"
-                          value={isValidHex(activeHex) ? activeHex : "#8950ed"}
-                          aria-label={`${label} color picker`}
-                          onChange={(e) => updateCustomColor(key, e.target.value)}
-                        />
-                        <input
-                          type="text"
-                          value={draftHex}
-                          maxLength={7}
-                          aria-label={`${label} HEX`}
-                          onChange={(e) => updateCustomColor(key, e.target.value)}
-                        />
-                      </div>
+                {colorFields.map(({ key, label }) => (
+                  <div key={key} className="color-editor-row">
+                    <span>{label}</span>
+                    <div className="color-inputs">
+                      <input type="color" value={isValidHex(themeState.colors[key]) ? themeState.colors[key] : "#8950ed"} onChange={(e) => updateCustomColor(key, e.target.value)} />
+                      <input type="text" value={themeDraftHex[key] ?? themeState.colors[key]} maxLength={7} onChange={(e) => updateCustomColor(key, e.target.value)} />
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </div>
-
-            <div className="theme-block">
-              <div className="theme-block-title">{t.livePalettePreview}</div>
-              <div
-                className="theme-live-preview"
-                style={{
-                  background: `linear-gradient(135deg, ${themeState.colors.background}, ${themeState.colors.surface})`,
-                  color: themeState.colors.text,
-                  borderColor: themeState.colors.primary,
-                }}
-              >
-                <div className="preview-swatches">
-                  {colorFields.map(({ key }) => (
-                    <span
-                      key={key}
-                      className="preview-chip"
-                      style={{ background: themeState.colors[key] }}
-                      title={key}
-                    />
-                  ))}
-                </div>
-                <div className="preview-sample-row">
-                  <strong style={{ color: themeState.colors.accent }}>CARDLY STUDIO</strong>
-                  <span
-                    className="preview-sample-btn"
-                    style={{
-                      background: `linear-gradient(110deg, ${themeState.colors.primary}, ${themeState.colors.button})`,
-                      color: "#ffffff",
-                    }}
-                  >
-                    {t.createCta}
-                  </span>
-                </div>
-              </div>
-            </div>
-
             <div className="theme-drawer-footer">
-              <button
-                type="button"
-                className="ghost-btn"
-                onClick={resetThemeToDefault}
-              >
-                {t.resetTheme}
-              </button>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => setIsThemeStudioOpen(false)}
-              >
-                {t.closeStudio}
-              </button>
+              <button type="button" className="ghost-btn" onClick={resetThemeToDefault}>{t.resetTheme}</button>
+              <button type="button" className="primary-button" onClick={() => setIsThemeStudioOpen(false)}>{t.closeStudio}</button>
             </div>
           </aside>
+        </div>
+      )}
+
+      {previewTemplate && (
+        <div className="theme-drawer-backdrop" role="dialog" aria-modal="true" onClick={() => setPreviewTemplate(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="theme-drawer-header">
+              <div>
+                <div className="section-label">NO. {previewTemplate.number} · {previewTemplate.tier}</div>
+                <h3>{previewTemplate.title[lang] || previewTemplate.title.EN}</h3>
+                <p>{previewTemplate.subtitle[lang] || previewTemplate.subtitle.EN}</p>
+              </div>
+              <button type="button" className="ghost-btn small" onClick={() => setPreviewTemplate(null)}>{t.closePreview} ✕</button>
+            </div>
+            <div className={`template-art modal-art ${previewTemplate.palette}`}>
+              <div className="art-top"><span className="art-tag">{previewTemplate.tag}</span></div>
+              <div className="art-decoration">{previewTemplate.symbol}</div>
+              <div className="art-content">
+                <small>CARDLY · {previewTemplate.number}</small>
+                <h3>{previewTemplate.greeting[lang] || previewTemplate.greeting.EN}</h3>
+                <p>{previewTemplate.message[lang] || previewTemplate.message.EN}</p>
+              </div>
+            </div>
+            <div className="editor-actions">
+              <button type="button" className="primary-button" onClick={() => applyTemplateToEditor(previewTemplate)}>{t.useTemplate} ↗</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isExportModalOpen && (
+        <div className="theme-drawer-backdrop" role="dialog" aria-modal="true" onClick={() => setIsExportModalOpen(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="theme-drawer-header">
+              <div>
+                <div className="section-label">EXPORT PRO</div>
+                <h3>{t.exportModalTitle}</h3>
+                <p>{t.exportQuality}</p>
+              </div>
+              <button type="button" className="ghost-btn small" onClick={() => setIsExportModalOpen(false)}>{t.closePreview} ✕</button>
+            </div>
+            <div className="chip-group">
+              {EXPORT_SCALES.map((spec) => (
+                <button key={spec.id} type="button" className={`chip ${exportScale === spec.id ? "active" : ""}`} onClick={() => handleExportScaleChange(spec.id)}>
+                  {spec.label}
+                </button>
+              ))}
+            </div>
+            <div className="export-preview-box">
+              {isExporting ? (
+                <div className="export-spinner-wrap"><span className="btn-spinner" /><span>{t.exportingState}</span></div>
+              ) : exportPreviewUrl ? (
+                <img src={exportPreviewUrl} alt={t.exportPreviewLabel} className="export-preview-img" />
+              ) : null}
+            </div>
+            <div className="editor-actions">
+              <button type="button" className="primary-button" onClick={handleConfirmPngExport} disabled={isExporting || !exportPreviewUrl}>
+                {t.exportConfirm} ({exportScale}×)
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       <main id="top">
         <section className="hero">
           <div className="hero-content">
-            <div className="hero-label">
-              <span className="live-dot" />
-              <span>{t.heroBadge}</span>
-            </div>
-
-            <h1>
-              {t.heroTitleTop} <span className="gradient-text">{t.heroTitleGradient}</span>
-            </h1>
-
+            <div className="hero-label"><span className="live-dot" /><span>{t.heroBadge}</span></div>
+            <h1>{t.heroTitleTop} <span className="gradient-text">{t.heroTitleGradient}</span></h1>
             <p>{t.heroDesc}</p>
-
             <div className="hero-buttons">
-              <a href="#editor" className="primary-button">
-                {t.createCta} <span>↗</span>
-              </a>
-              <a href="#gallery" className="secondary-button">
-                {t.learnMore} ↓
-              </a>
+              <a href="#editor" className="primary-button">{t.createCta} <span>↗</span></a>
+              <a href="#gallery" className="secondary-button">{t.learnMore} ↓</a>
             </div>
-
             <div className="hero-bottom">
-              <div className="hero-stat">
-                <strong>
-                  50<span>+</span>
-                </strong>
-                <small>{t.statTemplates}</small>
-              </div>
+              <div className="hero-stat"><strong>{TEMPLATES.length}<span>+</span></strong><small>{t.statTemplates}</small></div>
               <div className="stat-divider" />
-              <div className="hero-stat">
-                <strong>03</strong>
-                <small>{t.statLangs}</small>
-              </div>
+              <div className="hero-stat"><strong>03</strong><small>{t.statLangs}</small></div>
               <div className="stat-divider" />
-              <div className="hero-stat">
-                <strong>∞</strong>
-                <small>{t.statInfinite}</small>
-              </div>
+              <div className="hero-stat"><strong>∞</strong><small>{t.statInfinite}</small></div>
             </div>
           </div>
-
           <div className="hero-art">
             <div className="hero-glow" />
             <div className="orbit orbit-one" />
             <div className="orbit orbit-two" />
-            <div className="floating-note note-back">
-              <span>CARDLY</span>
-              <div>✳</div>
-              <span>STUDIO</span>
-            </div>
+            <div className="floating-note note-back"><span>CARDLY</span><div>✳</div><span>STUDIO</span></div>
             <div className="floating-note note-front">
-              <div className="note-top">
-                <span>CARDLY STUDIO</span>
-                <span>NO. 001</span>
-              </div>
+              <div className="note-top"><span>CARDLY STUDIO</span><span>NO. 001</span></div>
               <div className="note-center">
                 <div className="note-star">✳</div>
                 <small>A LITTLE MESSAGE</small>
-                <h2>
-                  Make someone <i>happy.</i>
-                </h2>
+                <h2>Make someone <i>happy.</i></h2>
                 <div className="note-heart">♡</div>
               </div>
-              <div className="note-bottom">
-                <span>DESIGNED WITH FEELING</span>
-              </div>
+              <div className="note-bottom"><span>DESIGNED WITH FEELING</span></div>
             </div>
             <div className="floating-caption">{t.floatingCaption}</div>
           </div>
@@ -2239,63 +2099,25 @@ export default function App() {
           <div className="section-top">
             <div>
               <div className="section-label">{t.dashLabel}</div>
-              <h2>
-                {t.dashTitle} <span>{t.dashTitleAccent}</span>
-              </h2>
+              <h2>{t.dashTitle} <span>{t.dashTitleAccent}</span></h2>
               <p>{t.dashSub}</p>
             </div>
-
             <div className="category-list" role="tablist">
-              <button
-                type="button"
-                className={`category ${dashboardTab === "overview" ? "active" : ""}`}
-                onClick={() => setDashboardTab("overview")}
-              >
-                {t.dashTabOverview}
-              </button>
-              <button
-                type="button"
-                className={`category ${dashboardTab === "activity" ? "active" : ""}`}
-                onClick={() => setDashboardTab("activity")}
-              >
-                {t.dashTabActivity} ({activityLog.length})
-              </button>
-              <button
-                type="button"
-                className={`category ${dashboardTab === "recent" ? "active" : ""}`}
-                onClick={() => setDashboardTab("recent")}
-              >
-                {t.dashTabRecent} ({dashboardMetrics.recentCards.length})
-              </button>
+              <button type="button" className={`category ${dashboardTab === "overview" ? "active" : ""}`} onClick={() => setDashboardTab("overview")}>{t.dashTabOverview}</button>
+              <button type="button" className={`category ${dashboardTab === "activity" ? "active" : ""}`} onClick={() => setDashboardTab("activity")}>{t.dashTabActivity} ({activityLog.length})</button>
+              <button type="button" className={`category ${dashboardTab === "recent" ? "active" : ""}`} onClick={() => setDashboardTab("recent")}>{t.dashTabRecent} ({dashboardMetrics.recentCards.length})</button>
             </div>
           </div>
-
           <div className="dashboard-kpis">
-            <div className="kpi-card">
-              <span>{t.kpiCreated}</span>
-              <strong>{dashboardMetrics.totalCreated}</strong>
-            </div>
-            <div className="kpi-card">
-              <span>{t.kpiSaved}</span>
-              <strong>{dashboardMetrics.totalSaved}</strong>
-            </div>
-            <div className="kpi-card">
-              <span>{t.kpiFavTemplates}</span>
-              <strong>{dashboardMetrics.favoriteTemplatesCount}</strong>
-            </div>
-            <div className="kpi-card">
-              <span>{t.kpiFavCards}</span>
-              <strong>{dashboardMetrics.favoriteCardsCount}</strong>
-            </div>
+            <div className="kpi-card"><span>{t.kpiCreated}</span><strong>{dashboardMetrics.totalCreated}</strong></div>
+            <div className="kpi-card"><span>{t.kpiSaved}</span><strong>{dashboardMetrics.totalSaved}</strong></div>
+            <div className="kpi-card"><span>{t.kpiFavTemplates}</span><strong>{dashboardMetrics.favoriteTemplatesCount}</strong></div>
+            <div className="kpi-card"><span>{t.kpiFavCards}</span><strong>{dashboardMetrics.favoriteCardsCount}</strong></div>
           </div>
-
           {dashboardTab === "overview" && (
             <div className="dashboard-grid">
               <div className="dashboard-panel">
-                <div className="dashboard-panel-head">
-                  <h3>{t.chartPalettes}</h3>
-                  <span>{dashboardMetrics.totalSaved}</span>
-                </div>
+                <div className="dashboard-panel-head"><h3>{t.chartPalettes}</h3><span>{dashboardMetrics.totalSaved}</span></div>
                 <div className="chart-bars">
                   {PALETTES.map((palette) => {
                     const count = dashboardMetrics.paletteCounts[palette] || 0;
@@ -2303,35 +2125,18 @@ export default function App() {
                     return (
                       <div key={palette} className="chart-bar-row">
                         <span className="chart-bar-label">{palette}</span>
-                        <div className="chart-bar-track">
-                          <div
-                            className="chart-bar-fill"
-                            style={{ width: `${count === 0 ? 6 : Math.max(12, pct)}%` }}
-                          />
-                        </div>
+                        <div className="chart-bar-track"><div className="chart-bar-fill" style={{ width: `${count === 0 ? 6 : Math.max(12, pct)}%` }} /></div>
                         <span className="chart-bar-val">{count}</span>
                       </div>
                     );
                   })}
                 </div>
               </div>
-
               <div className="dashboard-panel">
-                <div className="dashboard-panel-head">
-                  <h3>{t.chartAnimations}</h3>
-                  <span>{dashboardMetrics.animatedPct}%</span>
-                </div>
+                <div className="dashboard-panel-head"><h3>{t.chartAnimations}</h3><span>{dashboardMetrics.animatedPct}%</span></div>
                 <div className="ring-summary">
-                  <div
-                    className="ring-gauge"
-                    style={{
-                      background: `conic-gradient(var(--accent) ${dashboardMetrics.animatedPct * 3.6}deg, var(--border-subtle) 0deg)`,
-                    }}
-                  >
-                    <div className="ring-inner">
-                      <strong>{dashboardMetrics.animatedPct}%</strong>
-                      <small>{dashboardMetrics.animatedCount}/{dashboardMetrics.totalSaved}</small>
-                    </div>
+                  <div className="ring-gauge" style={{ background: `conic-gradient(var(--accent) ${dashboardMetrics.animatedPct * 3.6}deg, var(--border-subtle) 0deg)` }}>
+                    <div className="ring-inner"><strong>{dashboardMetrics.animatedPct}%</strong><small>{dashboardMetrics.animatedCount}/{dashboardMetrics.totalSaved}</small></div>
                   </div>
                   <div className="dashboard-recent-mini">
                     <h4>{t.recentCardsTitle}</h4>
@@ -2341,13 +2146,7 @@ export default function App() {
                       dashboardMetrics.recentCards.map((card, idx) => (
                         <div key={getCardId(card, idx)} className="recent-mini-row">
                           <span>{getCardGreeting(card)}</span>
-                          <button
-                            type="button"
-                            className="ghost-btn small"
-                            onClick={() => handleOpenSavedCard(card, idx)}
-                          >
-                            {t.openInEditor}
-                          </button>
+                          <button type="button" className="ghost-btn small" onClick={() => handleOpenSavedCard(card, idx)}>{t.openInEditor}</button>
                         </div>
                       ))
                     )}
@@ -2356,13 +2155,10 @@ export default function App() {
               </div>
             </div>
           )}
-
           {dashboardTab === "activity" && (
             <div className="dashboard-panel">
               <h3>{t.recentActivityTitle}</h3>
-              {activityLog.length === 0 ? (
-                <p className="muted-copy">{t.activityEmpty}</p>
-              ) : (
+              {activityLog.length === 0 ? <p className="muted-copy">{t.activityEmpty}</p> : (
                 <ul className="activity-list">
                   {activityLog.map((item) => (
                     <li key={item.id} className="activity-item">
@@ -2375,49 +2171,23 @@ export default function App() {
               )}
             </div>
           )}
-
           {dashboardTab === "recent" && (
             <div className="cards-grid">
               {dashboardMetrics.recentCards.length === 0 ? (
-                <div className="empty-state">
-                  <div className="empty-heart">♡</div>
-                  <p>{t.myCardsEmpty}</p>
-                </div>
+                <div className="empty-state"><div className="empty-heart">♡</div><p>{t.myCardsEmpty}</p></div>
               ) : (
-                dashboardMetrics.recentCards.map((card, idx) => {
-                  const cfg = getCardBgConfig(card);
-                  return (
-                    <article key={getCardId(card, idx)} className="template-card">
-                      <div
-                        style={buildBackgroundCss(cfg, getCardBackground(card))}
-                        className={`template-art ${getCardPalette(card)}`}
-                      >
-                        <div className="art-top">
-                          <span className="art-tag">{card?.tag || "RECENT"}</span>
-                        </div>
-                        <div className="art-content">
-                          <small>{getCardSender(card) || "CARDLY"}</small>
-                          <h3>{getCardGreeting(card)}</h3>
-                          <p>{getCardMessage(card)}</p>
-                        </div>
-                      </div>
-                      <div className="template-info">
-                        <div>
-                          <h3>{getCardGreeting(card)}</h3>
-                          <p>{getCardPalette(card)}</p>
-                        </div>
-                        <button
-                          type="button"
-                          className="use-template-btn"
-                          onClick={() => handleOpenSavedCard(card, idx)}
-                          title={t.openInEditor}
-                        >
-                          ↗
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })
+                dashboardMetrics.recentCards.map((card, idx) => (
+                  <article key={getCardId(card, idx)} className="template-card">
+                    <div style={buildBackgroundCss(getCardBgConfig(card), getCardBackground(card))} className={`template-art ${getCardPalette(card)}`}>
+                      <div className="art-top"><span className="art-tag">{card?.tag || "RECENT"}</span></div>
+                      <div className="art-content"><small>{getCardSender(card) || "CARDLY"}</small><h3>{getCardGreeting(card)}</h3><p>{getCardMessage(card)}</p></div>
+                    </div>
+                    <div className="template-info">
+                      <div><h3>{getCardGreeting(card)}</h3><p>{getCardPalette(card)}</p></div>
+                      <button type="button" className="use-template-btn" onClick={() => handleOpenSavedCard(card, idx)}>↗</button>
+                    </div>
+                  </article>
+                ))
               )}
             </div>
           )}
@@ -2427,34 +2197,31 @@ export default function App() {
           <div className="section-top">
             <div>
               <div className="section-label">{t.galleryLabel}</div>
-              <h2>
-                {t.galleryTitle} <span>{t.galleryTitleAccent}</span>
-              </h2>
+              <h2>{t.galleryTitle} <span>{t.galleryTitleAccent}</span></h2>
               <p>{t.gallerySub}</p>
             </div>
-            <div className="collection-count">
-              ♥ {favoriteTemplateIds.length} / {TEMPLATES.length}
-            </div>
+            <div className="collection-count">♥ {favoriteTemplateIds.length} / {TEMPLATES.length}</div>
           </div>
 
           <div className="category-bar">
             <div className="category-list" role="tablist">
-              <button
-                type="button"
-                className={`category ${galleryFilter === "all" ? "active" : ""}`}
-                onClick={() => setGalleryFilter("all")}
-              >
-                {t.filterAll}
-              </button>
-              <button
-                type="button"
-                className={`category ${galleryFilter === "favorites" ? "active" : ""}`}
-                onClick={() => setGalleryFilter("favorites")}
-              >
-                {t.filterFavorites} ({favoriteTemplateIds.length})
-              </button>
+              {GALLERY_CATEGORIES.map((cat) => (
+                <button key={cat} type="button" className={`category ${galleryFilter === cat ? "active" : ""}`} onClick={() => setGalleryFilter(cat)}>
+                  {cat === "all" ? t.filterAll : cat === "favorites" ? `${t.filterFavorites} (${favoriteTemplateIds.length})` : cat}
+                </button>
+              ))}
             </div>
-            <div className="results-count">{t.resultsCount(visibleTemplates.length)}</div>
+            <div className="gallery-search-wrap">
+              <input
+                type="search"
+                className="search-input"
+                value={gallerySearch}
+                onChange={(e) => setGallerySearch(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchPlaceholder}
+              />
+              <span className="results-count">{t.resultsCount(visibleTemplates.length)}</span>
+            </div>
           </div>
 
           {visibleTemplates.length === 0 ? (
@@ -2462,62 +2229,36 @@ export default function App() {
               <div className="empty-heart">♡</div>
               <h3>{t.emptyFavTitle}</h3>
               <p>{t.emptyFavDesc}</p>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => setGalleryFilter("all")}
-              >
-                {t.emptyFavCta}
-              </button>
+              <button type="button" className="primary-button" onClick={() => { setGalleryFilter("all"); setGallerySearch(""); }}>{t.emptyFavCta}</button>
             </div>
           ) : (
             <div className="cards-grid">
               {visibleTemplates.map((tpl) => {
                 const isFav = favoriteTemplateIds.includes(String(tpl.id));
                 return (
-                  <article
-                    key={tpl.id}
-                    className={`template-card ${isFav ? "is-favorite" : ""}`}
-                  >
+                  <article key={tpl.id} className={`template-card ${isFav ? "is-favorite" : ""}`}>
                     <div className={`template-art ${tpl.palette}`}>
-                      <button
-                        type="button"
-                        className={`fav-btn fav-btn-corner ${isFav ? "active" : ""}`}
-                        aria-pressed={isFav}
-                        aria-label={isFav ? t.favRemove : t.favAdd}
-                        title={isFav ? t.favRemove : t.favAdd}
-                        onClick={(e) => toggleTemplateFavorite(tpl.id, e)}
-                      >
+                      <button type="button" className={`fav-btn fav-btn-corner ${isFav ? "active" : ""}`} aria-pressed={isFav} onClick={(e) => toggleTemplateFavorite(tpl.id, e)}>
                         {isFav ? "♥" : "♡"}
                       </button>
-
-                      <div className="art-top">
-                        <span className="art-tag">{tpl.tag}</span>
-                      </div>
-
+                      <div className="art-top"><span className="art-tag">{tpl.tag} · {tpl.tier}</span></div>
                       <div className="art-decoration">{tpl.symbol}</div>
-
                       <div className="art-content">
                         <small>CARDLY · {tpl.number}</small>
                         <h3>{tpl.greeting[lang] || tpl.greeting.KZ}</h3>
                         <p>{tpl.message[lang] || tpl.message.KZ}</p>
                       </div>
                     </div>
-
                     <div className="template-info">
                       <div>
                         <span className="template-number">NO. {tpl.number}</span>
                         <h3>{tpl.title[lang] || tpl.title.KZ}</h3>
                         <p>{tpl.subtitle[lang] || tpl.subtitle.KZ}</p>
                       </div>
-                      <button
-                        type="button"
-                        className="use-template-btn"
-                        onClick={() => applyTemplateToEditor(tpl)}
-                        title={t.useTemplate}
-                      >
-                        ↗
-                      </button>
+                      <div className="mini-actions">
+                        <button type="button" className="ghost-btn small" onClick={() => setPreviewTemplate(tpl)}>{t.previewTemplate}</button>
+                        <button type="button" className="use-template-btn" onClick={() => applyTemplateToEditor(tpl)} title={t.useTemplate}>↗</button>
+                      </div>
                     </div>
                   </article>
                 );
@@ -2532,95 +2273,57 @@ export default function App() {
               <div className="section-label">{t.editorLabel}</div>
               <h2>{t.editorTitle}</h2>
             </div>
-
             <div className="history-toolbar">
-              <button
-                type="button"
-                className="ghost-btn small"
-                onClick={handleUndo}
-                disabled={history.past.length === 0}
-                title="Ctrl + Z"
-              >
-                ↶ {t.undo}
-              </button>
-              <button
-                type="button"
-                className="ghost-btn small"
-                onClick={handleRedo}
-                disabled={history.future.length === 0}
-                title="Ctrl + Y"
-              >
-                ↷ {t.redo}
-              </button>
+              <button type="button" className="ghost-btn small" onClick={handleUndo} disabled={history.past.length === 0}>↶ {t.undo}</button>
+              <button type="button" className="ghost-btn small" onClick={handleRedo} disabled={history.future.length === 0}>↷ {t.redo}</button>
             </div>
           </div>
 
           <div className="editor-grid">
             <div className="editor-controls">
-              <label>
-                {t.fieldRecipient}
-                <input
-                  type="text"
-                  value={draft.name}
-                  onChange={(e) => commitDraftChange({ name: e.target.value })}
-                />
-              </label>
-
-              <label>
-                {t.fieldGreeting}
-                <input
-                  type="text"
-                  value={draft.greeting}
-                  onChange={(e) => commitDraftChange({ greeting: e.target.value }, false)}
-                />
-              </label>
-
-              <label>
-                {t.fieldMessage}
-                <textarea
-                  rows={4}
-                  value={draft.message}
-                  onChange={(e) => commitDraftChange({ message: e.target.value })}
-                />
-              </label>
-
-              <label>
-                {t.fieldSender}
-                <input
-                  type="text"
-                  value={draft.sender}
-                  onChange={(e) => commitDraftChange({ sender: e.target.value })}
-                />
-              </label>
+              <label>{t.fieldRecipient}<input type="text" value={draft.name} onChange={(e) => commitDraftChange({ name: e.target.value })} /></label>
+              <label>{t.fieldGreeting}<input type="text" value={draft.greeting} onChange={(e) => commitDraftChange({ greeting: e.target.value }, false)} /></label>
+              <label>{t.fieldMessage}<textarea rows={4} value={draft.message} onChange={(e) => commitDraftChange({ message: e.target.value })} /></label>
+              <label>{t.fieldSender}<input type="text" value={draft.sender} onChange={(e) => commitDraftChange({ sender: e.target.value })} /></label>
 
               <div className="control-row">
                 <span>{t.fieldFont}</span>
                 <div className="chip-group">
-                  {FONTS.map((font) => (
-                    <button
-                      key={font}
-                      type="button"
-                      className={`chip ${draft.font === font ? "active" : ""}`}
-                      onClick={() => commitDraftChange({ font })}
-                    >
-                      {font}
+                  {FONT_LIBRARY.map((fontMeta) => (
+                    <button key={fontMeta.id} type="button" className={`chip ${draft.font === fontMeta.id ? "active" : ""}`} style={{ fontFamily: fontMeta.family }} onClick={() => commitDraftChange({ font: fontMeta.id })}>
+                      {fontMeta.label}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="control-row">
+                <span>{t.fieldFontWeight}: {draft.fontWeight}</span>
+                <div className="chip-group">
+                  {FONT_WEIGHTS.map((w) => (
+                    <button key={w} type="button" className={`chip ${draft.fontWeight === w ? "active" : ""}`} onClick={() => commitDraftChange({ fontWeight: w })}>
+                      {w}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="editor-sliders-grid">
+                <label className="range-label">
+                  <span>{t.fieldLetterSpacing}: {draft.letterSpacing}px</span>
+                  <input type="range" min={-2} max={6} step={0.5} value={draft.letterSpacing} onChange={(e) => commitDraftChange({ letterSpacing: Number(e.target.value) })} />
+                </label>
+                <label className="range-label">
+                  <span>{t.fieldLineHeight}: {draft.lineHeight}</span>
+                  <input type="range" min={1} max={2.2} step={0.05} value={draft.lineHeight} onChange={(e) => commitDraftChange({ lineHeight: Number(e.target.value) })} />
+                </label>
+              </div>
+
+              <div className="control-row">
                 <span>{t.fieldSize}</span>
                 <div className="chip-group">
                   {SIZES.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      className={`chip ${draft.size === size ? "active" : ""}`}
-                      onClick={() => commitDraftChange({ size })}
-                    >
-                      {size.toUpperCase()}
-                    </button>
+                    <button key={size} type="button" className={`chip ${draft.size === size ? "active" : ""}`} onClick={() => commitDraftChange({ size })}>{size.toUpperCase()}</button>
                   ))}
                 </div>
               </div>
@@ -2629,14 +2332,7 @@ export default function App() {
                 <span>{t.fieldAlignment}</span>
                 <div className="chip-group">
                   {ALIGNMENTS.map((alignment) => (
-                    <button
-                      key={alignment}
-                      type="button"
-                      className={`chip ${draft.alignment === alignment ? "active" : ""}`}
-                      onClick={() => commitDraftChange({ alignment })}
-                    >
-                      {alignment}
-                    </button>
+                    <button key={alignment} type="button" className={`chip ${draft.alignment === alignment ? "active" : ""}`} onClick={() => commitDraftChange({ alignment })}>{alignment}</button>
                   ))}
                 </div>
               </div>
@@ -2645,14 +2341,7 @@ export default function App() {
                 <span>{t.fieldPalette}</span>
                 <div className="chip-group">
                   {PALETTES.map((palette) => (
-                    <button
-                      key={palette}
-                      type="button"
-                      className={`chip ${draft.palette === palette ? "active" : ""}`}
-                      onClick={() => commitDraftChange({ palette })}
-                    >
-                      {palette}
-                    </button>
+                    <button key={palette} type="button" className={`chip ${draft.palette === palette ? "active" : ""}`} onClick={() => commitDraftChange({ palette })}>{palette}</button>
                   ))}
                 </div>
               </div>
@@ -2663,15 +2352,8 @@ export default function App() {
                     <div className="section-label">{t.bgStudioLabel}</div>
                     <h3>{t.bgStudioTitle}</h3>
                   </div>
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={resetBackgroundStudio}
-                  >
-                    {t.bgResetBtn}
-                  </button>
+                  <button type="button" className="ghost-btn small" onClick={resetBackgroundStudio}>{t.bgResetBtn}</button>
                 </div>
-
                 <div className="chip-group">
                   {[
                     { id: "preset", label: t.bgModePresets },
@@ -2679,138 +2361,62 @@ export default function App() {
                     { id: "gradient", label: t.bgModeGradient },
                     { id: "image", label: t.bgModeImage },
                   ].map((modeItem) => (
-                    <button
-                      key={modeItem.id}
-                      type="button"
-                      className={`chip ${activeBgConfig.mode === modeItem.id ? "active" : ""}`}
-                      onClick={() => updateBgConfig({ mode: modeItem.id })}
-                    >
+                    <button key={modeItem.id} type="button" className={`chip ${activeBgConfig.mode === modeItem.id ? "active" : ""}`} onClick={() => updateBgConfig({ mode: modeItem.id })}>
                       {modeItem.label}
                     </button>
                   ))}
                 </div>
-
                 {activeBgConfig.mode === "preset" && (
                   <div className="bg-preset-grid">
                     {BACKGROUND_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        className={`bg-preset-tile ${activeBgConfig.presetId === preset.id ? "active" : ""}`}
-                        style={{ background: preset.css }}
-                        onClick={() => applyBackgroundPreset(preset)}
-                      >
+                      <button key={preset.id} type="button" className={`bg-preset-tile ${activeBgConfig.presetId === preset.id ? "active" : ""}`} style={{ background: preset.css }} onClick={() => applyBackgroundPreset(preset)}>
                         <span>{preset.label[lang] || preset.label.EN}</span>
                       </button>
                     ))}
                   </div>
                 )}
-
                 {activeBgConfig.mode === "solid" && (
                   <div className="color-editor-row">
                     <span>{t.bgModeSolid}</span>
                     <div className="color-inputs">
-                      <input
-                        type="color"
-                        value={activeBgConfig.solidColor}
-                        onChange={(e) => updateBgConfig({ solidColor: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        value={activeBgConfig.solidColor}
-                        maxLength={7}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (isValidHex(v)) updateBgConfig({ solidColor: v });
-                        }}
-                      />
+                      <input type="color" value={activeBgConfig.solidColor} onChange={(e) => updateBgConfig({ solidColor: e.target.value })} />
+                      <input type="text" value={activeBgConfig.solidColor} maxLength={7} onChange={(e) => { if (isValidHex(e.target.value)) updateBgConfig({ solidColor: e.target.value }); }} />
                     </div>
                   </div>
                 )}
-
                 {activeBgConfig.mode === "gradient" && (
                   <div className="bg-gradient-controls">
                     <div className="chip-group">
                       {["linear", "radial"].map((gType) => (
-                        <button
-                          key={gType}
-                          type="button"
-                          className={`chip ${activeBgConfig.gradient.type === gType ? "active" : ""}`}
-                          onClick={() => updateBgConfig({ gradient: { type: gType } })}
-                        >
-                          {gType}
-                        </button>
+                        <button key={gType} type="button" className={`chip ${activeBgConfig.gradient.type === gType ? "active" : ""}`} onClick={() => updateBgConfig({ gradient: { type: gType } })}>{gType}</button>
                       ))}
                     </div>
                     <label className="range-label">
-                      <span>
-                        {t.bgGradientAngle}: {activeBgConfig.gradient.angle}°
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={360}
-                        value={activeBgConfig.gradient.angle}
-                        onChange={(e) =>
-                          updateBgConfig({ gradient: { angle: Number(e.target.value) } })
-                        }
-                      />
+                      <span>{t.bgGradientAngle}: {activeBgConfig.gradient.angle}°</span>
+                      <input type="range" min={0} max={360} value={activeBgConfig.gradient.angle} onChange={(e) => updateBgConfig({ gradient: { angle: Number(e.target.value) } })} />
                     </label>
                     <div className="gradient-swatches-row">
                       {["from", "via", "to"].map((stopKey) => (
-                        <input
-                          key={stopKey}
-                          type="color"
-                          aria-label={`Gradient ${stopKey}`}
-                          value={activeBgConfig.gradient[stopKey]}
-                          onChange={(e) =>
-                            updateBgConfig({ gradient: { [stopKey]: e.target.value } })
-                          }
-                        />
+                        <input key={stopKey} type="color" value={activeBgConfig.gradient[stopKey]} onChange={(e) => updateBgConfig({ gradient: { [stopKey]: e.target.value } })} />
                       ))}
                     </div>
                   </div>
                 )}
-
                 <div className="control-row">
                   <span>{t.bgTextureLabel}</span>
                   <div className="chip-group">
                     {BACKGROUND_TEXTURES.map((tex) => (
-                      <button
-                        key={tex}
-                        type="button"
-                        className={`chip ${activeBgConfig.texture === tex ? "active" : ""}`}
-                        onClick={() => updateBgConfig({ texture: tex })}
-                      >
+                      <button key={tex} type="button" className={`chip ${activeBgConfig.texture === tex ? "active" : ""}`} onClick={() => updateBgConfig({ texture: tex })}>
                         {t.textureLabels[tex] || tex}
                       </button>
                     ))}
                   </div>
                 </div>
-
                 <div className="editor-actions">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only-input"
-                    onChange={handleBackgroundUpload}
-                  />
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {t.uploadBg}
-                  </button>
+                  <input ref={fileInputRef} type="file" accept="image/*" className="sr-only-input" onChange={handleBackgroundUpload} />
+                  <button type="button" className="ghost-btn small" onClick={() => fileInputRef.current?.click()}>{t.uploadBg}</button>
                   {(draft.background || activeBgConfig.image) && (
-                    <button
-                      type="button"
-                      className="ghost-btn small danger"
-                      onClick={handleRemoveBackground}
-                    >
-                      {t.removeBg}
-                    </button>
+                    <button type="button" className="ghost-btn small danger" onClick={handleRemoveBackground}>{t.removeBg}</button>
                   )}
                 </div>
               </div>
@@ -2821,170 +2427,72 @@ export default function App() {
                     <div className="section-label">{t.animStudioLabel}</div>
                     <h3>{t.animStudioTitle}</h3>
                   </div>
-                  <label className="anim-toggle">
-                    <input
-                      type="checkbox"
-                      checked={draftAnim.enabled}
-                      onChange={(e) => updateAnimation({ enabled: e.target.checked })}
-                    />
-                    <span>{t.animEnabled}</span>
-                  </label>
+                  <div className="mini-actions">
+                    <button type="button" className="ghost-btn small" onClick={() => updateAnimation({ paused: !draftAnim.paused })}>
+                      {draftAnim.paused ? `▶ ${t.animPlay}` : `❚❚ ${t.animPause}`}
+                    </button>
+                    <label className="anim-toggle">
+                      <input type="checkbox" checked={draftAnim.enabled} onChange={(e) => updateAnimation({ enabled: e.target.checked })} />
+                      <span>{t.animEnabled}</span>
+                    </label>
+                  </div>
                 </div>
-
                 <div className="control-row">
                   <span>{t.animPreset}</span>
                   <div className="chip-group">
                     {ANIMATION_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        className={`chip ${draftAnim.preset === preset ? "active" : ""}`}
-                        onClick={() => selectAnimationPreset(preset)}
-                      >
-                        {t.presetLabels[preset] || preset}
-                      </button>
+                      <button key={preset} type="button" className={`chip ${draftAnim.preset === preset ? "active" : ""}`} onClick={() => selectAnimationPreset(preset)}>{t.presetLabels[preset] || preset}</button>
                     ))}
                   </div>
                 </div>
-
                 <div className="control-row">
                   <span>{t.animTextEffect}</span>
                   <div className="chip-group">
                     {TEXT_ANIMATIONS.map((effect) => (
-                      <button
-                        key={effect}
-                        type="button"
-                        className={`chip ${draftAnim.textEffect === effect ? "active" : ""}`}
-                        onClick={() => updateAnimation({ textEffect: effect, enabled: true })}
-                      >
-                        {t.presetLabels[effect] || effect}
-                      </button>
+                      <button key={effect} type="button" className={`chip ${draftAnim.textEffect === effect ? "active" : ""}`} onClick={() => updateAnimation({ textEffect: effect, enabled: true })}>{t.presetLabels[effect] || effect}</button>
                     ))}
                   </div>
                 </div>
-
                 <div className="control-row">
                   <span>{t.animBgEffect}</span>
                   <div className="chip-group">
                     {BG_ANIMATIONS.map((effect) => (
-                      <button
-                        key={effect}
-                        type="button"
-                        className={`chip ${draftAnim.bgEffect === effect ? "active" : ""}`}
-                        onClick={() => updateAnimation({ bgEffect: effect, enabled: true })}
-                      >
-                        {t.presetLabels[effect] || effect}
-                      </button>
+                      <button key={effect} type="button" className={`chip ${draftAnim.bgEffect === effect ? "active" : ""}`} onClick={() => updateAnimation({ bgEffect: effect, enabled: true })}>{t.presetLabels[effect] || effect}</button>
                     ))}
                   </div>
                 </div>
-
                 <div className="control-row">
                   <span>{t.animSpeed}</span>
                   <div className="chip-group">
                     {ANIMATION_SPEEDS.map((speed) => (
-                      <button
-                        key={speed}
-                        type="button"
-                        className={`chip ${draftAnim.speed === speed ? "active" : ""}`}
-                        onClick={() => updateAnimation({ speed })}
-                      >
-                        {t.speedLabels[speed] || speed}
-                      </button>
+                      <button key={speed} type="button" className={`chip ${draftAnim.speed === speed ? "active" : ""}`} onClick={() => updateAnimation({ speed })}>{t.speedLabels[speed] || speed}</button>
                     ))}
                   </div>
                 </div>
-
                 <div className="editor-actions">
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={() => setReplayKey((k) => k + 1)}
-                  >
-                    ↻ {t.animReplay}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={resetAnimationSettings}
-                  >
-                    {t.animReset}
-                  </button>
+                  <button type="button" className="ghost-btn small" onClick={() => setReplayKey((k) => k + 1)}>↻ {t.animReplay}</button>
+                  <button type="button" className="ghost-btn small" onClick={resetAnimationSettings}>{t.animReset}</button>
                 </div>
               </div>
 
               <div className="editor-actions">
-                <button type="button" className="primary-button" onClick={handleSaveCard}>
-                  {t.saveCard}
-                </button>
-                <button type="button" className="ghost-btn" onClick={handleDownloadPng}>
-                  {t.downloadPng}
-                </button>
-                <button
-                  type="button"
-                  className="ghost-btn"
-                  onClick={handleDownloadGif}
-                  disabled={gifProgress !== null}
-                >
-                  {gifProgress !== null ? (
-                    <span className="export-spinner-wrap">
-                      <span className="btn-spinner" aria-hidden="true" />
-                      {t.exportingGif(gifProgress)}
-                    </span>
-                  ) : (
-                    t.downloadGif
-                  )}
-                </button>
-                <button type="button" className="ghost-btn" onClick={handleShareCard}>
-                  {t.shareCard}
-                </button>
+                <button type="button" className="primary-button" onClick={handleSaveCard}>{t.saveCard}</button>
+                <button type="button" className="ghost-btn" onClick={openExportProModal}>{t.exportProBtn}</button>
+                <button type="button" className="ghost-btn" onClick={handleShareCard}>{t.shareCard}</button>
               </div>
             </div>
 
             <div className="editor-preview-wrap">
               <div className="preview-toolbar">
                 <div className="chip-group">
-                  <button
-                    type="button"
-                    className={`chip ${previewDevice === "desktop" ? "active" : ""}`}
-                    onClick={() => setPreviewDevice("desktop")}
-                  >
-                    {t.previewDesktop}
-                  </button>
-                  <button
-                    type="button"
-                    className={`chip ${previewDevice === "mobile" ? "active" : ""}`}
-                    onClick={() => setPreviewDevice("mobile")}
-                  >
-                    {t.previewMobile}
-                  </button>
+                  <button type="button" className={`chip ${previewDevice === "desktop" ? "active" : ""}`} onClick={() => setPreviewDevice("desktop")}>{t.previewDesktop}</button>
+                  <button type="button" className={`chip ${previewDevice === "mobile" ? "active" : ""}`} onClick={() => setPreviewDevice("mobile")}>{t.previewMobile}</button>
                 </div>
-
                 <div className="preview-zoom-group">
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={() => setZoom((z) => clamp(Number((z - 0.1).toFixed(2)), 0.75, 1.25))}
-                    title="Zoom Out"
-                  >
-                    {t.zoomOut}
-                  </button>
+                  <button type="button" className="ghost-btn small" onClick={() => setZoom((z) => clamp(Number((z - 0.1).toFixed(2)), 0.75, 1.25))}>{t.zoomOut}</button>
                   <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={() => setZoom((z) => clamp(Number((z + 0.1).toFixed(2)), 0.75, 1.25))}
-                    title="Zoom In"
-                  >
-                    {t.zoomIn}
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost-btn small"
-                    onClick={handleCenterPosition}
-                  >
-                    {t.centerText}
-                  </button>
+                  <button type="button" className="ghost-btn small" onClick={() => setZoom((z) => clamp(Number((z + 0.1).toFixed(2)), 0.75, 1.25))}>{t.zoomIn}</button>
+                  <button type="button" className="ghost-btn small" onClick={handleCenterPosition}>{t.centerText}</button>
                 </div>
               </div>
 
@@ -2995,22 +2503,15 @@ export default function App() {
                   style={previewStyle}
                   className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${activeBgConfig.mode === "image" && activeBgConfig.image ? "has-custom-bg" : ""} bg-tex-${activeBgConfig.texture} ${previewAnimClass}`}
                 >
-                  {draftAnim.enabled && draftAnim.bgEffect === "sparkles" && (
-                    <div className="fx-layer fx-sparkles" aria-hidden="true" />
-                  )}
-                  {draftAnim.enabled && draftAnim.bgEffect === "confetti" && (
-                    <div className="fx-layer fx-confetti" aria-hidden="true" />
-                  )}
-
+                  {draftAnim.enabled && draftAnim.bgEffect === "sparkles" && <div className="fx-layer fx-sparkles" aria-hidden="true" />}
+                  {draftAnim.enabled && draftAnim.bgEffect === "confetti" && <div className="fx-layer fx-confetti" aria-hidden="true" />}
                   <div className="art-top">
                     <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
                     <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
                   </div>
-
                   {!(activeBgConfig.mode === "image" && activeBgConfig.image) && (
                     <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
                   )}
-
                   <div
                     style={draggableTextStyle}
                     className={`art-content draggable-content ${previewTextAnimClass} ${isDragging ? "dragging" : ""}`}
@@ -3040,22 +2541,9 @@ export default function App() {
               <div className="section-label">{t.myCardsLabel}</div>
               <h2>{t.myCardsTitle}</h2>
             </div>
-
             <div className="category-list">
-              <button
-                type="button"
-                className={`category ${myCardsFilter === "all" ? "active" : ""}`}
-                onClick={() => setMyCardsFilter("all")}
-              >
-                {t.myCardsFilterAll} ({savedCards.length})
-              </button>
-              <button
-                type="button"
-                className={`category ${myCardsFilter === "favorites" ? "active" : ""}`}
-                onClick={() => setMyCardsFilter("favorites")}
-              >
-                {t.myCardsFilterFav} ({favoriteCardIds.length})
-              </button>
+              <button type="button" className={`category ${myCardsFilter === "all" ? "active" : ""}`} onClick={() => setMyCardsFilter("all")}>{t.myCardsFilterAll} ({savedCards.length})</button>
+              <button type="button" className={`category ${myCardsFilter === "favorites" ? "active" : ""}`} onClick={() => setMyCardsFilter("favorites")}>{t.myCardsFilterFav} ({favoriteCardIds.length})</button>
             </div>
           </div>
 
@@ -3068,98 +2556,44 @@ export default function App() {
             <div className="cards-grid">
               {visibleSavedCards.map(({ raw: card, id: cardId }, index) => {
                 const isCardFav = favoriteCardIds.includes(cardId);
-                const greeting = getCardGreeting(card);
-                const message = getCardMessage(card);
-                const recipient = getCardRecipient(card);
-                const sender = getCardSender(card);
-                const palette = getCardPalette(card);
-                const font = getCardFont(card);
-                const size = getCardSize(card);
-                const alignment = getCardAlignment(card);
-                const bg = getCardBackground(card);
-                const cfg = getCardBgConfig(card);
                 const pos = getCardPosition(card);
                 const anim = getCardAnimation(card);
-
-                const savedContentStyle = {
-                  left: `${pos.x}%`,
-                  top: `${pos.y}%`,
-                  transform: "translate(-50%, -50%)",
-                };
-
-                const cardAnimClass = anim.enabled
-                  ? `anim-enabled anim-speed-${anim.speed} anim-bg-${anim.bgEffect} anim-preset-${anim.preset}`
-                  : "anim-disabled";
-
-                const cardTextAnimClass = anim.enabled
-                  ? `anim-text-${anim.textEffect}`
-                  : "";
-
+                const cfg = getCardBgConfig(card);
+                const fontMeta = getFontMeta(getCardFont(card));
                 return (
-                  <article
-                    key={cardId}
-                    className={`template-card ${isCardFav ? "is-favorite" : ""}`}
-                  >
+                  <article key={cardId} className={`template-card ${isCardFav ? "is-favorite" : ""}`}>
                     <div
-                      style={buildBackgroundCss(cfg, bg)}
-                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${cfg.mode === "image" && cfg.image ? "has-custom-bg" : ""} bg-tex-${cfg.texture} ${cardAnimClass}`}
+                      style={buildBackgroundCss(cfg, getCardBackground(card))}
+                      className={`template-art ${getCardPalette(card)} font-${getCardFont(card)} size-${getCardSize(card)} align-${getCardAlignment(card)} ${cfg.mode === "image" && cfg.image ? "has-custom-bg" : ""} bg-tex-${cfg.texture} ${anim.enabled ? `anim-enabled anim-speed-${anim.speed} anim-bg-${anim.bgEffect} anim-preset-${anim.preset}` : "anim-disabled"}`}
                     >
-                      {anim.enabled && anim.bgEffect === "sparkles" && (
-                        <div className="fx-layer fx-sparkles" aria-hidden="true" />
-                      )}
-                      {anim.enabled && anim.bgEffect === "confetti" && (
-                        <div className="fx-layer fx-confetti" aria-hidden="true" />
-                      )}
-
-                      <button
-                        type="button"
-                        className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`}
-                        aria-pressed={isCardFav}
-                        aria-label={isCardFav ? t.favRemove : t.favAdd}
-                        title={isCardFav ? t.favRemove : t.favAdd}
-                        onClick={(e) => toggleCardFavorite(cardId, e)}
-                      >
+                      <button type="button" className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`} aria-pressed={isCardFav} onClick={(e) => toggleCardFavorite(cardId, e)}>
                         {isCardFav ? "♥" : "♡"}
                       </button>
-
-                      <div className="art-top">
-                        <span className="art-tag">{card?.tag || "CUSTOM"}</span>
-                      </div>
-
-                      {!(cfg.mode === "image" && cfg.image) && (
-                        <div className="art-decoration">{card?.symbol || "✦"}</div>
-                      )}
-
+                      <div className="art-top"><span className="art-tag">{card?.tag || "CUSTOM"}</span></div>
+                      {!(cfg.mode === "image" && cfg.image) && <div className="art-decoration">{card?.symbol || "✦"}</div>}
                       <div
-                        style={savedContentStyle}
-                        className={`art-content positioned-content ${cardTextAnimClass}`}
+                        style={{
+                          left: `${pos.x}%`,
+                          top: `${pos.y}%`,
+                          transform: "translate(-50%, -50%)",
+                          fontFamily: fontMeta.family,
+                          fontWeight: getCardFontWeight(card),
+                          fontStyle: fontMeta.italic ? "italic" : "normal",
+                          letterSpacing: `${getCardLetterSpacing(card)}px`,
+                          lineHeight: getCardLineHeight(card),
+                        }}
+                        className={`art-content positioned-content ${anim.enabled ? `anim-text-${anim.textEffect}` : ""}`}
                       >
-                        <small>{recipient || sender || "CARDLY"}</small>
-                        <h3>{greeting}</h3>
-                        <p>{message}</p>
+                        <small>{getCardRecipient(card) || getCardSender(card) || "CARDLY"}</small>
+                        <h3>{getCardGreeting(card)}</h3>
+                        <p>{getCardMessage(card)}</p>
                       </div>
                     </div>
-
                     <div className="template-info card-actions-row">
-                      <div>
-                        <h3>{greeting}</h3>
-                        <p>{sender || "CARDLY"}</p>
-                      </div>
+                      <div><h3>{getCardGreeting(card)}</h3><p>{getCardSender(card) || "CARDLY"}</p></div>
                       <div className="mini-actions">
-                        <button
-                          type="button"
-                          className="ghost-btn small"
-                          onClick={() => handleOpenSavedCard(card, index)}
-                        >
-                          {t.openInEditor}
-                        </button>
-                        <button
-                          type="button"
-                          className="ghost-btn small danger"
-                          onClick={() => handleDeleteSavedCard(cardId)}
-                        >
-                          {t.deleteCard}
-                        </button>
+                        <button type="button" className="ghost-btn small" onClick={() => handleOpenSavedCard(card, index)}>{t.openInEditor}</button>
+                        <button type="button" className="ghost-btn small danger" onClick={() => handleDeleteSavedCard(cardId)}>{t.deleteCard}</button>
                       </div>
                     </div>
                   </article>
