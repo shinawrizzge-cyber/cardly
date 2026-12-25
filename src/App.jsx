@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 
 const STORAGE_KEYS = {
-  cards: "cardly_saved_cards_v1",
+  cards: "cardly-my-cards",
   favoriteTemplates: "cardly_favorite_templates_v1",
   favoriteCards: "cardly_favorite_cards_v1",
   lang: "cardly_lang_v1",
@@ -236,8 +236,8 @@ const I18N = {
     myCardsFilterFav: "Таңдаулылар ♥",
     myCardsEmpty: "Әзірге сақталған ашықхаттар жоқ. Редакторда жасап, сақтаңыз.",
     myCardsFavEmpty: "Таңдаулы сақталған ашықхаттар табылмады.",
-    openInEditor: "Ашу",
-    deleteCard: "Өшіру",
+    openInEditor: "Өңдеу",
+    deleteCard: "Жою",
     aboutTitle: "Платформа туралы",
     aboutDesc: "CARDLY — қара сәнді эстетикадағы цифрлық құттықтау студиясы. Шаблондар мен жеке карталарды сақтап, бөлісе аласыз.",
   },
@@ -288,7 +288,7 @@ const I18N = {
     myCardsFilterFav: "Избранное ♥",
     myCardsEmpty: "Сохранённых открыток пока нет. Создайте первую в редакторе.",
     myCardsFavEmpty: "Нет сохранённых открыток в избранном.",
-    openInEditor: "Открыть",
+    openInEditor: "Изменить",
     deleteCard: "Удалить",
     aboutTitle: "О платформе",
     aboutDesc: "CARDLY — студия цифровых открыток в эстетике dark luxury с сохранением шаблонов и личных карточек.",
@@ -340,7 +340,7 @@ const I18N = {
     myCardsFilterFav: "Favorites ♥",
     myCardsEmpty: "No saved cards yet. Create one in the studio above.",
     myCardsFavEmpty: "No saved cards in favorites yet.",
-    openInEditor: "Open",
+    openInEditor: "Edit",
     deleteCard: "Delete",
     aboutTitle: "About Platform",
     aboutDesc: "CARDLY is a dark luxury greeting studio with persistent favorites for both templates and custom cards.",
@@ -367,25 +367,51 @@ function readStorageLang() {
   }
 }
 
-function buildInitialCards() {
-  const existing = readStorageArray(STORAGE_KEYS.cards);
-  if (existing.length > 0) return existing;
+function getCardId(card, index) {
+  return String(card?.id ?? card?.cardId ?? `legacy-${index}`);
+}
 
-  try {
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const k = localStorage.key(i);
-      if (
-        k &&
-        k !== STORAGE_KEYS.cards &&
-        k.toLowerCase().includes("cardly") &&
-        k.toLowerCase().includes("card")
-      ) {
-        const parsed = JSON.parse(localStorage.getItem(k) || "null");
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+function getCardGreeting(card) {
+  return card?.greeting ?? card?.title ?? card?.heading ?? "CARDLY";
+}
+
+function getCardMessage(card) {
+  return card?.message ?? card?.text ?? card?.body ?? "";
+}
+
+function getCardRecipient(card) {
+  return card?.recipient ?? card?.to ?? "";
+}
+
+function getCardSender(card) {
+  return card?.sender ?? card?.from ?? card?.author ?? "";
+}
+
+function getCardPalette(card) {
+  const palette = card?.palette ?? card?.theme ?? card?.color ?? "birthday";
+  return PALETTES.includes(palette) ? palette : "birthday";
+}
+
+function getCardFont(card) {
+  const font = card?.font ?? card?.typography ?? "editorial";
+  return FONTS.includes(font) ? font : "editorial";
+}
+
+function readLegacyMyCards() {
+  const primary = readStorageArray(STORAGE_KEYS.cards);
+  if (primary.length > 0) return primary;
+
+  const fallbackKeys = ["cardly_saved_cards_v1", "cardly-cards", "cardly_cards"];
+  for (const key of fallbackKeys) {
+    const list = readStorageArray(key);
+    if (list.length > 0) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.cards, JSON.stringify(list));
+      } catch {
+        // ignore
       }
+      return list;
     }
-  } catch {
-    // ignore
   }
   return [];
 }
@@ -396,12 +422,12 @@ export default function App() {
   const [myCardsFilter, setMyCardsFilter] = useState("all");
 
   const [favoriteTemplateIds, setFavoriteTemplateIds] = useState(() =>
-    readStorageArray(STORAGE_KEYS.favoriteTemplates)
+    readStorageArray(STORAGE_KEYS.favoriteTemplates).map(String)
   );
   const [favoriteCardIds, setFavoriteCardIds] = useState(() =>
-    readStorageArray(STORAGE_KEYS.favoriteCards)
+    readStorageArray(STORAGE_KEYS.favoriteCards).map(String)
   );
-  const [savedCards, setSavedCards] = useState(buildInitialCards);
+  const [savedCards, setSavedCards] = useState(readLegacyMyCards);
 
   const [activeTemplateId, setActiveTemplateId] = useState(TEMPLATES[0].id);
   const [draft, setDraft] = useState(() => {
@@ -471,30 +497,36 @@ export default function App() {
 
   const toggleTemplateFavorite = (templateId, e) => {
     if (e) e.stopPropagation();
+    const id = String(templateId);
     setFavoriteTemplateIds((prev) =>
-      prev.includes(templateId) ? prev.filter((id) => id !== templateId) : [...prev, templateId]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
   const toggleCardFavorite = (cardId, e) => {
     if (e) e.stopPropagation();
+    const id = String(cardId);
     setFavoriteCardIds((prev) =>
-      prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
   const visibleTemplates = useMemo(() => {
     if (galleryFilter === "favorites") {
-      return TEMPLATES.filter((tpl) => favoriteTemplateIds.includes(tpl.id));
+      return TEMPLATES.filter((tpl) => favoriteTemplateIds.includes(String(tpl.id)));
     }
     return TEMPLATES;
   }, [galleryFilter, favoriteTemplateIds]);
 
   const visibleSavedCards = useMemo(() => {
+    const normalized = savedCards.map((card, index) => ({
+      raw: card,
+      id: getCardId(card, index),
+    }));
     if (myCardsFilter === "favorites") {
-      return savedCards.filter((card) => favoriteCardIds.includes(card.id));
+      return normalized.filter((item) => favoriteCardIds.includes(item.id));
     }
-    return savedCards;
+    return normalized;
   }, [myCardsFilter, savedCards, favoriteCardIds]);
 
   const applyTemplateToEditor = (tpl) => {
@@ -514,7 +546,11 @@ export default function App() {
 
   const handleSaveCard = () => {
     const cardId = draft.id || `card-${Date.now()}`;
+    const existingIndex = savedCards.findIndex((item, i) => getCardId(item, i) === String(cardId));
+    const existingCard = existingIndex >= 0 ? savedCards[existingIndex] : null;
+
     const record = {
+      ...(existingCard || {}),
       id: cardId,
       recipient: draft.recipient.trim(),
       greeting: draft.greeting.trim() || t.heroTitleTop,
@@ -522,16 +558,15 @@ export default function App() {
       sender: draft.sender.trim(),
       font: draft.font,
       palette: draft.palette,
-      tag: draft.tag || "CUSTOM",
-      symbol: draft.symbol || "✦",
+      tag: draft.tag || existingCard?.tag || "CUSTOM",
+      symbol: draft.symbol || existingCard?.symbol || "✦",
       updatedAt: new Date().toISOString(),
     };
 
     setSavedCards((prev) => {
-      const idx = prev.findIndex((item) => item.id === cardId);
-      if (idx >= 0) {
+      if (existingIndex >= 0) {
         const next = [...prev];
-        next[idx] = record;
+        next[existingIndex] = record;
         return next;
       }
       return [record, ...prev];
@@ -540,25 +575,26 @@ export default function App() {
     showToast(t.savedToast);
   };
 
-  const handleOpenSavedCard = (card) => {
+  const handleOpenSavedCard = (card, index) => {
     setDraft({
-      id: card.id,
-      recipient: card.recipient || "",
-      greeting: card.greeting || "",
-      message: card.message || "",
-      sender: card.sender || "",
-      font: card.font || "editorial",
-      palette: card.palette || "birthday",
-      tag: card.tag || "CUSTOM",
-      symbol: card.symbol || "✦",
+      id: getCardId(card, index),
+      recipient: getCardRecipient(card),
+      greeting: getCardGreeting(card),
+      message: getCardMessage(card),
+      sender: getCardSender(card),
+      font: getCardFont(card),
+      palette: getCardPalette(card),
+      tag: card?.tag || "CUSTOM",
+      symbol: card?.symbol || "✦",
     });
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDeleteSavedCard = (cardId) => {
-    setSavedCards((prev) => prev.filter((item) => item.id !== cardId));
-    setFavoriteCardIds((prev) => prev.filter((id) => id !== cardId));
-    if (draft.id === cardId) {
+    const targetId = String(cardId);
+    setSavedCards((prev) => prev.filter((item, i) => getCardId(item, i) !== targetId));
+    setFavoriteCardIds((prev) => prev.filter((id) => String(id) !== targetId));
+    if (draft.id && String(draft.id) === targetId) {
       setDraft((prev) => ({ ...prev, id: null }));
     }
   };
@@ -816,7 +852,7 @@ export default function App() {
           ) : (
             <div className="cards-grid">
               {visibleTemplates.map((tpl) => {
-                const isFav = favoriteTemplateIds.includes(tpl.id);
+                const isFav = favoriteTemplateIds.includes(String(tpl.id));
                 return (
                   <article
                     key={tpl.id}
@@ -1012,55 +1048,62 @@ export default function App() {
             </div>
           ) : (
             <div className="cards-grid">
-              {visibleSavedCards.map((card) => {
-                const isCardFav = favoriteCardIds.includes(card.id);
+              {visibleSavedCards.map(({ raw: card, id: cardId }, index) => {
+                const isCardFav = favoriteCardIds.includes(cardId);
+                const greeting = getCardGreeting(card);
+                const message = getCardMessage(card);
+                const recipient = getCardRecipient(card);
+                const sender = getCardSender(card);
+                const palette = getCardPalette(card);
+                const font = getCardFont(card);
+
                 return (
                   <article
-                    key={card.id}
+                    key={cardId}
                     className={`template-card ${isCardFav ? "is-favorite" : ""}`}
                   >
-                    <div className={`template-art ${card.palette} font-${card.font || "editorial"}`}>
+                    <div className={`template-art ${palette} font-${font}`}>
                       <button
                         type="button"
                         className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`}
                         aria-pressed={isCardFav}
                         aria-label={isCardFav ? t.favRemove : t.favAdd}
                         title={isCardFav ? t.favRemove : t.favAdd}
-                        onClick={(e) => toggleCardFavorite(card.id, e)}
+                        onClick={(e) => toggleCardFavorite(cardId, e)}
                       >
                         {isCardFav ? "♥" : "♡"}
                       </button>
 
                       <div className="art-top">
-                        <span className="art-tag">{card.tag || "CUSTOM"}</span>
+                        <span className="art-tag">{card?.tag || "CUSTOM"}</span>
                       </div>
 
-                      <div className="art-decoration">{card.symbol || "✦"}</div>
+                      <div className="art-decoration">{card?.symbol || "✦"}</div>
 
                       <div className="art-content">
-                        <small>{card.recipient || card.sender || "CARDLY"}</small>
-                        <h3>{card.greeting}</h3>
-                        <p>{card.message}</p>
+                        <small>{recipient || sender || "CARDLY"}</small>
+                        <h3>{greeting}</h3>
+                        <p>{message}</p>
                       </div>
                     </div>
 
                     <div className="template-info card-actions-row">
                       <div>
-                        <h3>{card.greeting}</h3>
-                        <p>{card.sender || "CARDLY"}</p>
+                        <h3>{greeting}</h3>
+                        <p>{sender || "CARDLY"}</p>
                       </div>
                       <div className="mini-actions">
                         <button
                           type="button"
                           className="ghost-btn small"
-                          onClick={() => handleOpenSavedCard(card)}
+                          onClick={() => handleOpenSavedCard(card, index)}
                         >
                           {t.openInEditor}
                         </button>
                         <button
                           type="button"
                           className="ghost-btn small danger"
-                          onClick={() => handleDeleteSavedCard(card.id)}
+                          onClick={() => handleDeleteSavedCard(cardId)}
                         >
                           {t.deleteCard}
                         </button>
