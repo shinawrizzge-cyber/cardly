@@ -8,6 +8,7 @@ const STORAGE_KEYS = {
   favoriteCards: "cardly_favorite_cards_v1",
   lang: "cardly_lang_v1",
   theme: "cardly_theme_v1",
+  activity: "cardly_activity_log_v1",
 };
 
 const ANIMATION_PRESETS = [
@@ -46,6 +47,59 @@ const DEFAULT_ANIMATION = {
   bgEffect: "gradientFlow",
   speed: "normal",
 };
+
+const BACKGROUND_PRESETS = [
+  {
+    id: "bg-obsidian-violet",
+    label: { KZ: "Обсидиан & Виолет", RU: "Обсидиан и фиолет", EN: "Obsidian Violet" },
+    palette: "birthday",
+    css: "linear-gradient(135deg, #120b24 0%, #3d1d6b 52%, #090a12 100%)",
+    gradient: { type: "linear", angle: 135, from: "#120b24", via: "#3d1d6b", to: "#090a12" },
+    texture: "none",
+  },
+  {
+    id: "bg-neon-rose",
+    label: { KZ: "Неон раушан", RU: "Неоновый розовый", EN: "Neon Rose" },
+    palette: "love",
+    css: "linear-gradient(140deg, #270d24 0%, #831858 55%, #170d1f 100%)",
+    gradient: { type: "linear", angle: 140, from: "#270d24", via: "#831858", to: "#170d1f" },
+    texture: "none",
+  },
+  {
+    id: "bg-cyber-cobalt",
+    label: { KZ: "Кибер кобальт", RU: "Кибер кобальт", EN: "Cyber Cobalt" },
+    palette: "celebrate",
+    css: "linear-gradient(130deg, #081329 0%, #1d4ed8 55%, #0c1733 100%)",
+    gradient: { type: "linear", angle: 130, from: "#081329", via: "#1d4ed8", to: "#0c1733" },
+    texture: "none",
+  },
+  {
+    id: "bg-emerald-silk",
+    label: { KZ: "Зүмірет жібек", RU: "Изумрудный шёлк", EN: "Emerald Silk" },
+    palette: "friends",
+    css: "linear-gradient(145deg, #071e1c 0%, #0f766e 56%, #09171b 100%)",
+    gradient: { type: "linear", angle: 145, from: "#071e1c", via: "#0f766e", to: "#09171b" },
+    texture: "none",
+  },
+  {
+    id: "bg-amber-velvet",
+    label: { KZ: "Кәріптас барқыт", RU: "Янтарный бархат", EN: "Amber Velvet" },
+    palette: "dream",
+    css: "linear-gradient(135deg, #23140d 0%, #9a3412 54%, #1b1218 100%)",
+    gradient: { type: "linear", angle: 135, from: "#23140d", via: "#9a3412", to: "#1b1218" },
+    texture: "none",
+  },
+  {
+    id: "bg-aurora-mesh",
+    label: { KZ: "Аврора торы", RU: "Аврора сетка", EN: "Aurora Mesh" },
+    palette: "vibes",
+    css: "radial-gradient(circle at 20% 20%, #a855f7 0%, transparent 45%), radial-gradient(circle at 82% 78%, #06b6d4 0%, transparent 48%), linear-gradient(160deg, #0c0d1b, #1a1230)",
+    gradient: { type: "radial", angle: 160, from: "#a855f7", via: "#06b6d4", to: "#0c0d1b" },
+    texture: "none",
+  },
+];
+
+const BACKGROUND_TEXTURES = ["none", "grid", "dots", "noise", "diagonal"];
 
 const THEME_PRESETS = {
   dark: {
@@ -275,9 +329,25 @@ const SIZES = ["sm", "md", "lg"];
 const ALIGNMENTS = ["left", "center", "right"];
 const DEFAULT_POSITION = { x: 50, y: 68 };
 
+const DEFAULT_BG_CONFIG = {
+  mode: "preset", // "preset" | "solid" | "gradient" | "image"
+  presetId: "bg-obsidian-violet",
+  solidColor: "#141026",
+  gradient: {
+    type: "linear",
+    angle: 135,
+    from: "#120b24",
+    via: "#3d1d6b",
+    to: "#090a12",
+  },
+  texture: "none",
+  image: null,
+};
+
 const I18N = {
   KZ: {
     navGallery: "Галерея",
+    navDashboard: "Dashboard",
     navAbout: "Платформа туралы",
     navMyCards: "Менің карталарым",
     themeStudioBtn: "Theme Studio",
@@ -291,6 +361,26 @@ const I18N = {
     statLangs: "ТІЛДЕР",
     statInfinite: "ШЕКСІЗДІК",
     floatingCaption: "СЕНІҢ СӘТІҢ. СЕНІҢ ДИЗАЙНЫҢ.",
+    dashLabel: "CREATOR DASHBOARD",
+    dashTitle: "Шығармашылық",
+    dashTitleAccent: "аналитикасы",
+    dashSub: "Карталар статистикасы, соңғы белсенділік және жақында жасалған жұмыстар.",
+    dashTabOverview: "Шолу",
+    dashTabActivity: "Белсенділік",
+    dashTabRecent: "Соңғы карталар",
+    kpiCreated: "Жасалған карталар",
+    kpiSaved: "Сақталған карталар",
+    kpiFavTemplates: "Таңдаулы шаблондар",
+    kpiFavCards: "Таңдаулы карталар",
+    chartPalettes: "Палитралар бойынша бөлініс",
+    chartAnimations: "Анимация белсенділігі",
+    recentActivityTitle: "Соңғы әрекеттер",
+    recentCardsTitle: "Соңғы карталар",
+    activityEmpty: "Әзірге белсенділік тарихы бос.",
+    actSaved: "Карта сақталды",
+    actPng: "PNG экспортталды",
+    actGif: "GIF экспортталды",
+    actDeleted: "Карта жойылды",
     galleryLabel: "КОЛЛЕКЦИЯ",
     galleryTitle: "Дайын",
     galleryTitleAccent: "шаблондар",
@@ -327,6 +417,17 @@ const I18N = {
     uploadBg: "Сурет жүктеу",
     removeBg: "Фонды алып тастау",
     bgError: "Суретті оқу кезінде қате шықты",
+    bgStudioLabel: "BACKGROUND STUDIO",
+    bgStudioTitle: "Фон студиясы",
+    bgModePresets: "Пресеттер",
+    bgModeSolid: "Біртүсті",
+    bgModeGradient: "Градиент",
+    bgModeImage: "Сурет",
+    bgTextureLabel: "Текстура / Өрнек",
+    bgGradientType: "Түрі",
+    bgGradientAngle: "Бұрыш",
+    bgResetBtn: "Фонды қалпына келтіру",
+    bgResetToast: "Фон баптаулары қалпына келтірілді",
     saveCard: "Картаны сақтау",
     downloadPng: "PNG жүктеу",
     downloadGif: "GIF жүктеу",
@@ -371,6 +472,13 @@ const I18N = {
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
     },
+    textureLabels: {
+      none: "Жоқ",
+      grid: "Тор",
+      dots: "Нүктелер",
+      noise: "Дән",
+      diagonal: "Диагональ",
+    },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Палитраны таңдаңыз немесе әр түсті қолмен баптаңыз",
     activeThemeLabel: "Белсенді тема",
@@ -390,6 +498,7 @@ const I18N = {
   },
   RU: {
     navGallery: "Галерея",
+    navDashboard: "Dashboard",
     navAbout: "О платформе",
     navMyCards: "Мои открытки",
     themeStudioBtn: "Theme Studio",
@@ -403,6 +512,26 @@ const I18N = {
     statLangs: "ЯЗЫКА",
     statInfinite: "БЕЗ ГРАНИЦ",
     floatingCaption: "ТВОЙ МОМЕНТ. ТВОЙ ДИЗАЙН.",
+    dashLabel: "CREATOR DASHBOARD",
+    dashTitle: "Аналитика",
+    dashTitleAccent: "студии",
+    dashSub: "Статистика карточек, недавняя активность и последние сохранённые работы.",
+    dashTabOverview: "Обзор",
+    dashTabActivity: "Активность",
+    dashTabRecent: "Недавние",
+    kpiCreated: "Создано карточек",
+    kpiSaved: "Сохранено карточек",
+    kpiFavTemplates: "Избранные шаблоны",
+    kpiFavCards: "Избранные карточки",
+    chartPalettes: "Распределение по палитрам",
+    chartAnimations: "Активность анимаций",
+    recentActivityTitle: "Последняя активность",
+    recentCardsTitle: "Недавние карточки",
+    activityEmpty: "История активности пока пуста.",
+    actSaved: "Карточка сохранена",
+    actPng: "Экспортирован PNG",
+    actGif: "Экспортирован GIF",
+    actDeleted: "Карточка удалена",
     galleryLabel: "КОЛЛЕКЦИЯ",
     galleryTitle: "Готовые",
     galleryTitleAccent: "шаблоны",
@@ -439,6 +568,17 @@ const I18N = {
     uploadBg: "Загрузить фото",
     removeBg: "Убрать фон",
     bgError: "Не удалось загрузить изображение",
+    bgStudioLabel: "BACKGROUND STUDIO",
+    bgStudioTitle: "Студия фона",
+    bgModePresets: "Пресеты",
+    bgModeSolid: "Однотонный",
+    bgModeGradient: "Градиент",
+    bgModeImage: "Изображение",
+    bgTextureLabel: "Текстура / Паттерн",
+    bgGradientType: "Тип",
+    bgGradientAngle: "Угол",
+    bgResetBtn: "Сбросить фон",
+    bgResetToast: "Настройки фона сброшены",
     saveCard: "Сохранить открытку",
     downloadPng: "Скачать PNG",
     downloadGif: "Скачать GIF",
@@ -483,6 +623,13 @@ const I18N = {
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
     },
+    textureLabels: {
+      none: "Нет",
+      grid: "Сетка",
+      dots: "Точки",
+      noise: "Зерно",
+      diagonal: "Диагональ",
+    },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Выберите пресет или настройте каждый цвет вручную",
     activeThemeLabel: "Активная тема",
@@ -502,6 +649,7 @@ const I18N = {
   },
   EN: {
     navGallery: "Gallery",
+    navDashboard: "Dashboard",
     navAbout: "About",
     navMyCards: "My Cards",
     themeStudioBtn: "Theme Studio",
@@ -515,6 +663,26 @@ const I18N = {
     statLangs: "LANGUAGES",
     statInfinite: "ENDLESS",
     floatingCaption: "YOUR MOMENT. YOUR DESIGN.",
+    dashLabel: "CREATOR DASHBOARD",
+    dashTitle: "Creator",
+    dashTitleAccent: "insights",
+    dashSub: "Card counts, recent activity log, and latest saved designs.",
+    dashTabOverview: "Overview",
+    dashTabActivity: "Activity",
+    dashTabRecent: "Recent Cards",
+    kpiCreated: "Created Cards",
+    kpiSaved: "Saved Cards",
+    kpiFavTemplates: "Favorite Templates",
+    kpiFavCards: "Favorite Cards",
+    chartPalettes: "Palette Distribution",
+    chartAnimations: "Animation Adoption",
+    recentActivityTitle: "Recent Activity",
+    recentCardsTitle: "Recently Created Cards",
+    activityEmpty: "No activity recorded yet.",
+    actSaved: "Saved card",
+    actPng: "Exported PNG",
+    actGif: "Exported GIF",
+    actDeleted: "Deleted card",
     galleryLabel: "COLLECTION",
     galleryTitle: "Curated",
     galleryTitleAccent: "templates",
@@ -551,6 +719,17 @@ const I18N = {
     uploadBg: "Upload image",
     removeBg: "Remove background",
     bgError: "Failed to load image",
+    bgStudioLabel: "BACKGROUND STUDIO",
+    bgStudioTitle: "Background Studio",
+    bgModePresets: "Presets",
+    bgModeSolid: "Solid",
+    bgModeGradient: "Gradient",
+    bgModeImage: "Image",
+    bgTextureLabel: "Texture / Pattern",
+    bgGradientType: "Type",
+    bgGradientAngle: "Angle",
+    bgResetBtn: "Reset Background",
+    bgResetToast: "Background reset to default",
     saveCard: "Save Card",
     downloadPng: "Download PNG",
     downloadGif: "Download GIF",
@@ -594,6 +773,13 @@ const I18N = {
       typewriter: "Typewriter",
       gradientFlow: "Gradient Flow",
       heartbeat: "Heartbeat",
+    },
+    textureLabels: {
+      none: "None",
+      grid: "Grid",
+      dots: "Dots",
+      noise: "Noise",
+      diagonal: "Diagonal",
     },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Choose a preset or fine-tune every color token",
@@ -724,6 +910,64 @@ function getCardBackground(card) {
   return card?.background ?? card?.customBackground ?? null;
 }
 
+function getCardBgConfig(card) {
+  const cfg = card?.bgConfig;
+  if (!cfg || typeof cfg !== "object") {
+    const legacyBg = getCardBackground(card);
+    return {
+      ...DEFAULT_BG_CONFIG,
+      mode: legacyBg ? "image" : "preset",
+      image: legacyBg || null,
+    };
+  }
+  return {
+    mode: ["preset", "solid", "gradient", "image"].includes(cfg.mode) ? cfg.mode : "preset",
+    presetId: BACKGROUND_PRESETS.some((p) => p.id === cfg.presetId)
+      ? cfg.presetId
+      : DEFAULT_BG_CONFIG.presetId,
+    solidColor: isValidHex(cfg.solidColor || "") ? cfg.solidColor : DEFAULT_BG_CONFIG.solidColor,
+    gradient: {
+      type: cfg.gradient?.type === "radial" ? "radial" : "linear",
+      angle: typeof cfg.gradient?.angle === "number" ? clamp(cfg.gradient.angle, 0, 360) : 135,
+      from: isValidHex(cfg.gradient?.from || "") ? cfg.gradient.from : DEFAULT_BG_CONFIG.gradient.from,
+      via: isValidHex(cfg.gradient?.via || "") ? cfg.gradient.via : DEFAULT_BG_CONFIG.gradient.via,
+      to: isValidHex(cfg.gradient?.to || "") ? cfg.gradient.to : DEFAULT_BG_CONFIG.gradient.to,
+    },
+    texture: BACKGROUND_TEXTURES.includes(cfg.texture) ? cfg.texture : "none",
+    image: cfg.image ?? getCardBackground(card) ?? null,
+  };
+}
+
+function buildBackgroundCss(bgConfig, backgroundImage) {
+  const cfg = getCardBgConfig({ bgConfig, background: backgroundImage });
+  if (cfg.mode === "image" && cfg.image) {
+    return {
+      backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.44), rgba(9,10,18,0.8)), url("${cfg.image}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    };
+  }
+  if (cfg.mode === "solid") {
+    return {
+      background: cfg.solidColor,
+    };
+  }
+  if (cfg.mode === "gradient") {
+    const { type, angle, from, via, to } = cfg.gradient;
+    return {
+      background:
+        type === "radial"
+          ? `radial-gradient(circle at 28% 22%, ${from}, ${via} 55%, ${to} 100%)`
+          : `linear-gradient(${angle}deg, ${from} 0%, ${via} 52%, ${to} 100%)`,
+    };
+  }
+  const preset = BACKGROUND_PRESETS.find((p) => p.id === cfg.presetId) || BACKGROUND_PRESETS[0];
+  return {
+    background: preset.css,
+  };
+}
+
 function getCardPosition(card) {
   const pos = card?.position ?? card?.textPosition;
   return {
@@ -766,6 +1010,7 @@ function readLegacyMyCards() {
 function buildDesignSnapshot(source) {
   const pos = getCardPosition(source);
   const anim = getCardAnimation(source);
+  const bgConfig = getCardBgConfig(source);
   return {
     name: source.name ?? source.recipient ?? "",
     message: source.message ?? "",
@@ -775,6 +1020,7 @@ function buildDesignSnapshot(source) {
     size: SIZES.includes(source.size) ? source.size : "md",
     alignment: ALIGNMENTS.includes(source.alignment) ? source.alignment : "left",
     background: source.background ?? null,
+    bgConfig,
     position: { x: pos.x, y: pos.y },
     animation: { ...anim },
   };
@@ -785,6 +1031,9 @@ export default function App() {
   const [themeState, setThemeState] = useState(readStorageTheme);
   const [themeDraftHex, setThemeDraftHex] = useState(() => ({ ...readStorageTheme().colors }));
   const [isThemeStudioOpen, setIsThemeStudioOpen] = useState(false);
+
+  const [dashboardTab, setDashboardTab] = useState("overview");
+  const [activityLog, setActivityLog] = useState(() => readStorageArray(STORAGE_KEYS.activity));
 
   const [galleryFilter, setGalleryFilter] = useState("all");
   const [myCardsFilter, setMyCardsFilter] = useState("all");
@@ -811,6 +1060,7 @@ export default function App() {
       alignment: "left",
       palette: first.palette,
       background: null,
+      bgConfig: { ...DEFAULT_BG_CONFIG, gradient: { ...DEFAULT_BG_CONFIG.gradient } },
       position: { ...DEFAULT_POSITION },
       animation: { ...DEFAULT_ANIMATION },
       tag: first.tag,
@@ -827,7 +1077,7 @@ export default function App() {
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
-  const [gifProgress, setGifProgress] = useState(null); // null | 0..100
+  const [gifProgress, setGifProgress] = useState(null);
 
   const [toast, setToast] = useState("");
   const fileInputRef = useRef(null);
@@ -878,6 +1128,14 @@ export default function App() {
   }, [savedCards]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.activity, JSON.stringify(activityLog));
+    } catch {
+      // ignore
+    }
+  }, [activityLog]);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
@@ -887,6 +1145,16 @@ export default function App() {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(""), 2800);
+  };
+
+  const pushActivity = (type, title) => {
+    const entry = {
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      type,
+      title: title || "CARDLY",
+      timestamp: new Date().toISOString(),
+    };
+    setActivityLog((prev) => [entry, ...prev].slice(0, 20));
   };
 
   const activePreset = THEME_PRESETS[themeState.presetId] || THEME_PRESETS.dark;
@@ -920,6 +1188,33 @@ export default function App() {
       "--glow-secondary": hexToRgba(c.secondary, 0.14),
     };
   }, [themeState.colors, isLightTheme]);
+
+  const dashboardMetrics = useMemo(() => {
+    const paletteCounts = Object.fromEntries(PALETTES.map((p) => [p, 0]));
+    let animatedCount = 0;
+
+    for (const card of savedCards) {
+      const p = getCardPalette(card);
+      paletteCounts[p] = (paletteCounts[p] || 0) + 1;
+      if (getCardAnimation(card).enabled) animatedCount += 1;
+    }
+
+    const totalSaved = savedCards.length;
+    const totalCreated = Math.max(totalSaved, activityLog.filter((a) => a.type === "saved").length);
+    const maxPaletteCount = Math.max(1, ...Object.values(paletteCounts));
+
+    return {
+      totalCreated,
+      totalSaved,
+      favoriteTemplatesCount: favoriteTemplateIds.length,
+      favoriteCardsCount: favoriteCardIds.length,
+      animatedCount,
+      animatedPct: totalSaved > 0 ? Math.round((animatedCount / totalSaved) * 100) : 0,
+      paletteCounts,
+      maxPaletteCount,
+      recentCards: savedCards.slice(0, 3),
+    };
+  }, [savedCards, activityLog, favoriteTemplateIds.length, favoriteCardIds.length]);
 
   const applyThemePreset = (presetId) => {
     const preset = THEME_PRESETS[presetId];
@@ -973,6 +1268,46 @@ export default function App() {
     });
   };
 
+  const updateBgConfig = (patch) => {
+    commitDraftChange((prev) => {
+      const current = getCardBgConfig(prev);
+      const nextCfg = {
+        ...current,
+        ...patch,
+        gradient: patch.gradient ? { ...current.gradient, ...patch.gradient } : current.gradient,
+      };
+      return {
+        ...prev,
+        background: nextCfg.mode === "image" ? nextCfg.image : null,
+        bgConfig: nextCfg,
+      };
+    });
+  };
+
+  const applyBackgroundPreset = (preset) => {
+    commitDraftChange((prev) => ({
+      ...prev,
+      palette: preset.palette,
+      background: null,
+      bgConfig: {
+        ...getCardBgConfig(prev),
+        mode: "preset",
+        presetId: preset.id,
+        gradient: { ...preset.gradient },
+        image: null,
+      },
+    }));
+  };
+
+  const resetBackgroundStudio = () => {
+    commitDraftChange((prev) => ({
+      ...prev,
+      background: null,
+      bgConfig: { ...DEFAULT_BG_CONFIG, gradient: { ...DEFAULT_BG_CONFIG.gradient } },
+    }));
+    showToast(t.bgResetToast);
+  };
+
   const updateAnimation = (patch) => {
     commitDraftChange((prev) => ({
       ...prev,
@@ -1016,6 +1351,7 @@ export default function App() {
         ...previousSnap,
         position: { ...previousSnap.position },
         animation: { ...previousSnap.animation },
+        bgConfig: getCardBgConfig(previousSnap),
       }));
       return {
         past: h.past.slice(0, -1),
@@ -1034,6 +1370,7 @@ export default function App() {
         ...nextSnap,
         position: { ...nextSnap.position },
         animation: { ...nextSnap.animation },
+        bgConfig: getCardBgConfig(nextSnap),
       }));
       return {
         past: [...h.past, currentSnap],
@@ -1115,7 +1452,15 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        commitDraftChange({ background: reader.result });
+        commitDraftChange((prev) => ({
+          ...prev,
+          background: reader.result,
+          bgConfig: {
+            ...getCardBgConfig(prev),
+            mode: "image",
+            image: reader.result,
+          },
+        }));
       }
     };
     reader.onerror = () => showToast(t.bgError);
@@ -1124,7 +1469,15 @@ export default function App() {
   };
 
   const handleRemoveBackground = () => {
-    commitDraftChange({ background: null });
+    commitDraftChange((prev) => ({
+      ...prev,
+      background: null,
+      bgConfig: {
+        ...getCardBgConfig(prev),
+        mode: "preset",
+        image: null,
+      },
+    }));
   };
 
   const toggleTemplateFavorite = (templateId, e) => {
@@ -1182,6 +1535,7 @@ export default function App() {
     const cardId = draft.id || `card-${Date.now()}`;
     const existingIndex = savedCards.findIndex((item, i) => getCardId(item, i) === String(cardId));
     const existingCard = existingIndex >= 0 ? savedCards[existingIndex] : null;
+    const bgConfig = getCardBgConfig(draft);
 
     const record = {
       ...(existingCard || {}),
@@ -1195,7 +1549,8 @@ export default function App() {
       size: draft.size,
       alignment: draft.alignment,
       palette: draft.palette,
-      background: draft.background || null,
+      background: bgConfig.mode === "image" ? bgConfig.image : null,
+      bgConfig,
       position: { x: draft.position.x, y: draft.position.y },
       animation: { ...draft.animation },
       tag: draft.tag || existingCard?.tag || "CUSTOM",
@@ -1212,6 +1567,7 @@ export default function App() {
       return [record, ...prev];
     });
     setDraft((prev) => ({ ...prev, id: cardId }));
+    pushActivity("saved", record.greeting);
     showToast(t.savedToast);
   };
 
@@ -1227,6 +1583,7 @@ export default function App() {
       alignment: getCardAlignment(card),
       palette: getCardPalette(card),
       background: getCardBackground(card),
+      bgConfig: getCardBgConfig(card),
       position: getCardPosition(card),
       animation: getCardAnimation(card),
       tag: card?.tag || "CUSTOM",
@@ -1240,11 +1597,13 @@ export default function App() {
 
   const handleDeleteSavedCard = (cardId) => {
     const targetId = String(cardId);
+    const target = savedCards.find((item, i) => getCardId(item, i) === targetId);
     setSavedCards((prev) => prev.filter((item, i) => getCardId(item, i) !== targetId));
     setFavoriteCardIds((prev) => prev.filter((id) => String(id) !== targetId));
     if (draft.id && String(draft.id) === targetId) {
       setDraft((prev) => ({ ...prev, id: null }));
     }
+    pushActivity("deleted", target ? getCardGreeting(target) : targetId);
   };
 
   const drawRoundedRect = (ctx, x, y, w, h, r) => {
@@ -1263,6 +1622,8 @@ export default function App() {
 
     const anim = draft.animation || DEFAULT_ANIMATION;
     const isAnim = anim.enabled;
+    const bgConfig = getCardBgConfig(draft);
+
     const paletteGradients = {
       birthday: ["#48265e", "#17152c"],
       love: ["#542442", "#211328"],
@@ -1274,13 +1635,29 @@ export default function App() {
     const [c1, c2] = paletteGradients[draft.palette] || paletteGradients.birthday;
 
     const shift = isAnim && anim.bgEffect === "gradientFlow" ? Math.sin(phase * Math.PI * 2) * 140 : 0;
-    const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
-    grad.addColorStop(0, c1);
-    grad.addColorStop(1, c2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (bgImage) {
+    if (bgConfig.mode === "solid" && isValidHex(bgConfig.solidColor)) {
+      ctx.fillStyle = bgConfig.solidColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (bgConfig.mode === "gradient") {
+      const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
+      grad.addColorStop(0, bgConfig.gradient.from);
+      grad.addColorStop(0.5, bgConfig.gradient.via);
+      grad.addColorStop(1, bgConfig.gradient.to);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      const preset = BACKGROUND_PRESETS.find((p) => p.id === bgConfig.presetId);
+      const startColor = preset?.gradient?.from || c1;
+      const endColor = preset?.gradient?.to || c2;
+      const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
+      grad.addColorStop(0, startColor);
+      grad.addColorStop(1, endColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (bgImage && bgConfig.mode === "image") {
       const imgRatio = bgImage.width / bgImage.height;
       const canvasRatio = canvas.width / canvas.height;
       let drawW = canvas.width;
@@ -1302,7 +1679,7 @@ export default function App() {
       overlay.addColorStop(1, "rgba(9, 10, 18, 0.78)");
       ctx.fillStyle = overlay;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
+    } else if (bgConfig.mode === "preset") {
       ctx.fillStyle = hexToRgba(themeState.colors.accent, 0.22);
       ctx.beginPath();
       ctx.arc(880, 260, 280, 0, Math.PI * 2);
@@ -1446,18 +1823,22 @@ export default function App() {
     link.download = `cardly-${Date.now()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
+    pushActivity("png", draft.greeting || "CARDLY");
     showToast(t.downloadedToast);
   };
 
+  const activeBgConfig = getCardBgConfig(draft);
+
   const handleDownloadPng = () => {
-    if (!draft.background) {
+    const imgSrc = activeBgConfig.mode === "image" ? activeBgConfig.image : draft.background;
+    if (!imgSrc) {
       renderCanvasExport(null);
       return;
     }
     const img = new Image();
     img.onload = () => renderCanvasExport(img);
     img.onerror = () => renderCanvasExport(null);
-    img.src = draft.background;
+    img.src = imgSrc;
   };
 
   const exportAnimatedGif = (bgImage) => {
@@ -1503,6 +1884,7 @@ export default function App() {
         link.href = obj.image;
         link.click();
         setGifProgress(null);
+        pushActivity("gif", draft.greeting || "CARDLY");
         showToast(t.gifDownloadedToast);
       }
     );
@@ -1510,14 +1892,15 @@ export default function App() {
 
   const handleDownloadGif = () => {
     if (gifProgress !== null) return;
-    if (!draft.background) {
+    const imgSrc = activeBgConfig.mode === "image" ? activeBgConfig.image : draft.background;
+    if (!imgSrc) {
       exportAnimatedGif(null);
       return;
     }
     const img = new Image();
     img.onload = () => exportAnimatedGif(img);
     img.onerror = () => exportAnimatedGif(null);
-    img.src = draft.background;
+    img.src = imgSrc;
   };
 
   const handleShareCard = async () => {
@@ -1557,14 +1940,7 @@ export default function App() {
   const previewStyle = {
     transform: `scale(${zoom})`,
     transformOrigin: "top center",
-    ...(draft.background
-      ? {
-          backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${draft.background}")`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }
-      : {}),
+    ...buildBackgroundCss(activeBgConfig, draft.background),
   };
 
   const draggableTextStyle = {
@@ -1591,6 +1967,13 @@ export default function App() {
     ? `anim-text-${draftAnim.textEffect}`
     : "";
 
+  const activityLabelMap = {
+    saved: t.actSaved,
+    png: t.actPng,
+    gif: t.actGif,
+    deleted: t.actDeleted,
+  };
+
   return (
     <div
       style={themeCssVars}
@@ -1607,6 +1990,7 @@ export default function App() {
         </a>
 
         <nav className="nav-links">
+          <a href="#dashboard">{t.navDashboard}</a>
           <a href="#gallery">{t.navGallery}</a>
           <a href="#my-cards">{t.navMyCards}</a>
           <a href="#about">{t.navAbout}</a>
@@ -1851,6 +2235,194 @@ export default function App() {
           </div>
         </section>
 
+        <section id="dashboard" className="dashboard-section">
+          <div className="section-top">
+            <div>
+              <div className="section-label">{t.dashLabel}</div>
+              <h2>
+                {t.dashTitle} <span>{t.dashTitleAccent}</span>
+              </h2>
+              <p>{t.dashSub}</p>
+            </div>
+
+            <div className="category-list" role="tablist">
+              <button
+                type="button"
+                className={`category ${dashboardTab === "overview" ? "active" : ""}`}
+                onClick={() => setDashboardTab("overview")}
+              >
+                {t.dashTabOverview}
+              </button>
+              <button
+                type="button"
+                className={`category ${dashboardTab === "activity" ? "active" : ""}`}
+                onClick={() => setDashboardTab("activity")}
+              >
+                {t.dashTabActivity} ({activityLog.length})
+              </button>
+              <button
+                type="button"
+                className={`category ${dashboardTab === "recent" ? "active" : ""}`}
+                onClick={() => setDashboardTab("recent")}
+              >
+                {t.dashTabRecent} ({dashboardMetrics.recentCards.length})
+              </button>
+            </div>
+          </div>
+
+          <div className="dashboard-kpis">
+            <div className="kpi-card">
+              <span>{t.kpiCreated}</span>
+              <strong>{dashboardMetrics.totalCreated}</strong>
+            </div>
+            <div className="kpi-card">
+              <span>{t.kpiSaved}</span>
+              <strong>{dashboardMetrics.totalSaved}</strong>
+            </div>
+            <div className="kpi-card">
+              <span>{t.kpiFavTemplates}</span>
+              <strong>{dashboardMetrics.favoriteTemplatesCount}</strong>
+            </div>
+            <div className="kpi-card">
+              <span>{t.kpiFavCards}</span>
+              <strong>{dashboardMetrics.favoriteCardsCount}</strong>
+            </div>
+          </div>
+
+          {dashboardTab === "overview" && (
+            <div className="dashboard-grid">
+              <div className="dashboard-panel">
+                <div className="dashboard-panel-head">
+                  <h3>{t.chartPalettes}</h3>
+                  <span>{dashboardMetrics.totalSaved}</span>
+                </div>
+                <div className="chart-bars">
+                  {PALETTES.map((palette) => {
+                    const count = dashboardMetrics.paletteCounts[palette] || 0;
+                    const pct = Math.round((count / dashboardMetrics.maxPaletteCount) * 100);
+                    return (
+                      <div key={palette} className="chart-bar-row">
+                        <span className="chart-bar-label">{palette}</span>
+                        <div className="chart-bar-track">
+                          <div
+                            className="chart-bar-fill"
+                            style={{ width: `${count === 0 ? 6 : Math.max(12, pct)}%` }}
+                          />
+                        </div>
+                        <span className="chart-bar-val">{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="dashboard-panel">
+                <div className="dashboard-panel-head">
+                  <h3>{t.chartAnimations}</h3>
+                  <span>{dashboardMetrics.animatedPct}%</span>
+                </div>
+                <div className="ring-summary">
+                  <div
+                    className="ring-gauge"
+                    style={{
+                      background: `conic-gradient(var(--accent) ${dashboardMetrics.animatedPct * 3.6}deg, var(--border-subtle) 0deg)`,
+                    }}
+                  >
+                    <div className="ring-inner">
+                      <strong>{dashboardMetrics.animatedPct}%</strong>
+                      <small>{dashboardMetrics.animatedCount}/{dashboardMetrics.totalSaved}</small>
+                    </div>
+                  </div>
+                  <div className="dashboard-recent-mini">
+                    <h4>{t.recentCardsTitle}</h4>
+                    {dashboardMetrics.recentCards.length === 0 ? (
+                      <p className="muted-copy">{t.myCardsEmpty}</p>
+                    ) : (
+                      dashboardMetrics.recentCards.map((card, idx) => (
+                        <div key={getCardId(card, idx)} className="recent-mini-row">
+                          <span>{getCardGreeting(card)}</span>
+                          <button
+                            type="button"
+                            className="ghost-btn small"
+                            onClick={() => handleOpenSavedCard(card, idx)}
+                          >
+                            {t.openInEditor}
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {dashboardTab === "activity" && (
+            <div className="dashboard-panel">
+              <h3>{t.recentActivityTitle}</h3>
+              {activityLog.length === 0 ? (
+                <p className="muted-copy">{t.activityEmpty}</p>
+              ) : (
+                <ul className="activity-list">
+                  {activityLog.map((item) => (
+                    <li key={item.id} className="activity-item">
+                      <span className="activity-badge">{activityLabelMap[item.type] || item.type}</span>
+                      <strong>{item.title}</strong>
+                      <time>{new Date(item.timestamp).toLocaleTimeString()}</time>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {dashboardTab === "recent" && (
+            <div className="cards-grid">
+              {dashboardMetrics.recentCards.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-heart">♡</div>
+                  <p>{t.myCardsEmpty}</p>
+                </div>
+              ) : (
+                dashboardMetrics.recentCards.map((card, idx) => {
+                  const cfg = getCardBgConfig(card);
+                  return (
+                    <article key={getCardId(card, idx)} className="template-card">
+                      <div
+                        style={buildBackgroundCss(cfg, getCardBackground(card))}
+                        className={`template-art ${getCardPalette(card)}`}
+                      >
+                        <div className="art-top">
+                          <span className="art-tag">{card?.tag || "RECENT"}</span>
+                        </div>
+                        <div className="art-content">
+                          <small>{getCardSender(card) || "CARDLY"}</small>
+                          <h3>{getCardGreeting(card)}</h3>
+                          <p>{getCardMessage(card)}</p>
+                        </div>
+                      </div>
+                      <div className="template-info">
+                        <div>
+                          <h3>{getCardGreeting(card)}</h3>
+                          <p>{getCardPalette(card)}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="use-template-btn"
+                          onClick={() => handleOpenSavedCard(card, idx)}
+                          title={t.openInEditor}
+                        >
+                          ↗
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </section>
+
         <section id="gallery" className="gallery-section">
           <div className="section-top">
             <div>
@@ -2085,8 +2657,137 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="control-row">
-                <span>{t.fieldBackground}</span>
+              <div className="background-studio-panel">
+                <div className="anim-panel-header">
+                  <div>
+                    <div className="section-label">{t.bgStudioLabel}</div>
+                    <h3>{t.bgStudioTitle}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={resetBackgroundStudio}
+                  >
+                    {t.bgResetBtn}
+                  </button>
+                </div>
+
+                <div className="chip-group">
+                  {[
+                    { id: "preset", label: t.bgModePresets },
+                    { id: "solid", label: t.bgModeSolid },
+                    { id: "gradient", label: t.bgModeGradient },
+                    { id: "image", label: t.bgModeImage },
+                  ].map((modeItem) => (
+                    <button
+                      key={modeItem.id}
+                      type="button"
+                      className={`chip ${activeBgConfig.mode === modeItem.id ? "active" : ""}`}
+                      onClick={() => updateBgConfig({ mode: modeItem.id })}
+                    >
+                      {modeItem.label}
+                    </button>
+                  ))}
+                </div>
+
+                {activeBgConfig.mode === "preset" && (
+                  <div className="bg-preset-grid">
+                    {BACKGROUND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`bg-preset-tile ${activeBgConfig.presetId === preset.id ? "active" : ""}`}
+                        style={{ background: preset.css }}
+                        onClick={() => applyBackgroundPreset(preset)}
+                      >
+                        <span>{preset.label[lang] || preset.label.EN}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {activeBgConfig.mode === "solid" && (
+                  <div className="color-editor-row">
+                    <span>{t.bgModeSolid}</span>
+                    <div className="color-inputs">
+                      <input
+                        type="color"
+                        value={activeBgConfig.solidColor}
+                        onChange={(e) => updateBgConfig({ solidColor: e.target.value })}
+                      />
+                      <input
+                        type="text"
+                        value={activeBgConfig.solidColor}
+                        maxLength={7}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (isValidHex(v)) updateBgConfig({ solidColor: v });
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeBgConfig.mode === "gradient" && (
+                  <div className="bg-gradient-controls">
+                    <div className="chip-group">
+                      {["linear", "radial"].map((gType) => (
+                        <button
+                          key={gType}
+                          type="button"
+                          className={`chip ${activeBgConfig.gradient.type === gType ? "active" : ""}`}
+                          onClick={() => updateBgConfig({ gradient: { type: gType } })}
+                        >
+                          {gType}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="range-label">
+                      <span>
+                        {t.bgGradientAngle}: {activeBgConfig.gradient.angle}°
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={360}
+                        value={activeBgConfig.gradient.angle}
+                        onChange={(e) =>
+                          updateBgConfig({ gradient: { angle: Number(e.target.value) } })
+                        }
+                      />
+                    </label>
+                    <div className="gradient-swatches-row">
+                      {["from", "via", "to"].map((stopKey) => (
+                        <input
+                          key={stopKey}
+                          type="color"
+                          aria-label={`Gradient ${stopKey}`}
+                          value={activeBgConfig.gradient[stopKey]}
+                          onChange={(e) =>
+                            updateBgConfig({ gradient: { [stopKey]: e.target.value } })
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="control-row">
+                  <span>{t.bgTextureLabel}</span>
+                  <div className="chip-group">
+                    {BACKGROUND_TEXTURES.map((tex) => (
+                      <button
+                        key={tex}
+                        type="button"
+                        className={`chip ${activeBgConfig.texture === tex ? "active" : ""}`}
+                        onClick={() => updateBgConfig({ texture: tex })}
+                      >
+                        {t.textureLabels[tex] || tex}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="editor-actions">
                   <input
                     ref={fileInputRef}
@@ -2102,7 +2803,7 @@ export default function App() {
                   >
                     {t.uploadBg}
                   </button>
-                  {draft.background && (
+                  {(draft.background || activeBgConfig.image) && (
                     <button
                       type="button"
                       className="ghost-btn small danger"
@@ -2292,7 +2993,7 @@ export default function App() {
                   key={`preview-${replayKey}`}
                   ref={previewCanvasRef}
                   style={previewStyle}
-                  className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""} ${previewAnimClass}`}
+                  className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${activeBgConfig.mode === "image" && activeBgConfig.image ? "has-custom-bg" : ""} bg-tex-${activeBgConfig.texture} ${previewAnimClass}`}
                 >
                   {draftAnim.enabled && draftAnim.bgEffect === "sparkles" && (
                     <div className="fx-layer fx-sparkles" aria-hidden="true" />
@@ -2306,7 +3007,7 @@ export default function App() {
                     <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
                   </div>
 
-                  {!draft.background && (
+                  {!(activeBgConfig.mode === "image" && activeBgConfig.image) && (
                     <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
                   )}
 
@@ -2376,17 +3077,9 @@ export default function App() {
                 const size = getCardSize(card);
                 const alignment = getCardAlignment(card);
                 const bg = getCardBackground(card);
+                const cfg = getCardBgConfig(card);
                 const pos = getCardPosition(card);
                 const anim = getCardAnimation(card);
-
-                const cardStyle = bg
-                  ? {
-                      backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${bg}")`,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      backgroundRepeat: "no-repeat",
-                    }
-                  : undefined;
 
                 const savedContentStyle = {
                   left: `${pos.x}%`,
@@ -2408,8 +3101,8 @@ export default function App() {
                     className={`template-card ${isCardFav ? "is-favorite" : ""}`}
                   >
                     <div
-                      style={cardStyle}
-                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${bg ? "has-custom-bg" : ""} ${cardAnimClass}`}
+                      style={buildBackgroundCss(cfg, bg)}
+                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${cfg.mode === "image" && cfg.image ? "has-custom-bg" : ""} bg-tex-${cfg.texture} ${cardAnimClass}`}
                     >
                       {anim.enabled && anim.bgEffect === "sparkles" && (
                         <div className="fx-layer fx-sparkles" aria-hidden="true" />
@@ -2433,7 +3126,9 @@ export default function App() {
                         <span className="art-tag">{card?.tag || "CUSTOM"}</span>
                       </div>
 
-                      {!bg && <div className="art-decoration">{card?.symbol || "✦"}</div>}
+                      {!(cfg.mode === "image" && cfg.image) && (
+                        <div className="art-decoration">{card?.symbol || "✦"}</div>
+                      )}
 
                       <div
                         style={savedContentStyle}
