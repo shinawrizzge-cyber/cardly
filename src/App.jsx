@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import gifshot from "gifshot";
 import "./App.css";
 
 const STORAGE_KEYS = {
@@ -7,6 +8,43 @@ const STORAGE_KEYS = {
   favoriteCards: "cardly_favorite_cards_v1",
   lang: "cardly_lang_v1",
   theme: "cardly_theme_v1",
+};
+
+const ANIMATION_PRESETS = [
+  "none",
+  "fadeIn",
+  "slideUp",
+  "zoomIn",
+  "floating",
+  "glow",
+  "sparkles",
+  "confetti",
+  "typewriter",
+  "gradientFlow",
+  "heartbeat",
+];
+
+const TEXT_ANIMATIONS = [
+  "none",
+  "fadeIn",
+  "slideUp",
+  "zoomIn",
+  "floating",
+  "glow",
+  "typewriter",
+  "heartbeat",
+];
+
+const BG_ANIMATIONS = ["none", "gradientFlow", "sparkles", "confetti", "floating"];
+
+const ANIMATION_SPEEDS = ["slow", "normal", "fast"];
+
+const DEFAULT_ANIMATION = {
+  enabled: true,
+  preset: "fadeIn",
+  textEffect: "slideUp",
+  bgEffect: "gradientFlow",
+  speed: "normal",
 };
 
 const THEME_PRESETS = {
@@ -157,26 +195,10 @@ const TEMPLATES = [
     category: "birthday",
     tag: "BIRTHDAY",
     symbol: "✦",
-    title: {
-      KZ: "Туған күн шуағы",
-      RU: "Сияние дня рождения",
-      EN: "Birthday Glow",
-    },
-    subtitle: {
-      KZ: "Жылы тілектер мен неон кеш",
-      RU: "Тёплые слова и неоновый вечер",
-      EN: "Warm wishes & neon evening",
-    },
-    greeting: {
-      KZ: "Туған күніңмен!",
-      RU: "С днём рождения!",
-      EN: "Happy Birthday!",
-    },
-    message: {
-      KZ: "Әр күнің жаңа шабыт пен қуанышқа толсын.",
-      RU: "Пусть каждый день приносит вдохновение и радость.",
-      EN: "May every day bring fresh inspiration and joy.",
-    },
+    title: { KZ: "Туған күн шуағы", RU: "Сияние дня рождения", EN: "Birthday Glow" },
+    subtitle: { KZ: "Жылы тілектер мен неон кеш", RU: "Тёплые слова и неоновый вечер", EN: "Warm wishes & neon evening" },
+    greeting: { KZ: "Туған күніңмен!", RU: "С днём рождения!", EN: "Happy Birthday!" },
+    message: { KZ: "Әр күнің жаңа шабыт пен қуанышқа толсын.", RU: "Пусть каждый день приносит вдохновение и радость.", EN: "May every day bring fresh inspiration and joy." },
     font: "editorial",
     palette: "birthday",
   },
@@ -186,26 +208,10 @@ const TEMPLATES = [
     category: "love",
     tag: "LOVE",
     symbol: "♡",
-    title: {
-      KZ: "Жүрек үні",
-      RU: "Голос сердца",
-      EN: "Heart Note",
-    },
-    subtitle: {
-      KZ: "Нәзік сезімдерге арналған",
-      RU: "Для самых нежных чувств",
-      EN: "Crafted for tender feelings",
-    },
-    greeting: {
-      KZ: "Сені жақсы көремін",
-      RU: "Я тебя люблю",
-      EN: "Always With You",
-    },
-    message: {
-      KZ: "Бірге өткен әр сәт — ең қымбат естелік.",
-      RU: "Каждый миг рядом — самое ценное воспоминание.",
-      EN: "Every moment together is a lasting treasure.",
-    },
+    title: { KZ: "Жүрек үні", RU: "Голос сердца", EN: "Heart Note" },
+    subtitle: { KZ: "Нәзік сезімдерге арналған", RU: "Для самых нежных чувств", EN: "Crafted for tender feelings" },
+    greeting: { KZ: "Сені жақсы көремін", RU: "Я тебя люблю", EN: "Always With You" },
+    message: { KZ: "Бірге өткен әр сәт — ең қымбат естелік.", RU: "Каждый миг рядом — самое ценное воспоминание.", EN: "Every moment together is a lasting treasure." },
     font: "script",
     palette: "love",
   },
@@ -215,26 +221,10 @@ const TEMPLATES = [
     category: "celebrate",
     tag: "CELEBRATE",
     symbol: "◈",
-    title: {
-      KZ: "Үлкен жеңіс",
-      RU: "Большой триумф",
-      EN: "Grand Milestone",
-    },
-    subtitle: {
-      KZ: "Жетістік пен жаңа белес",
-      RU: "Успех и новый рубеж",
-      EN: "Achievement & new horizon",
-    },
-    greeting: {
-      KZ: "Құттықтаймын!",
-      RU: "Поздравляю!",
-      EN: "Cheers to You!",
-    },
-    message: {
-      KZ: "Еңбегіңнің жемісі еселеніп қайтсын.",
-      RU: "Пусть усилия возвращаются сторицей.",
-      EN: "Here is to everything you have built.",
-    },
+    title: { KZ: "Үлкен жеңіс", RU: "Большой триумф", EN: "Grand Milestone" },
+    subtitle: { KZ: "Жетістік пен жаңа белес", RU: "Успех и новый рубеж", EN: "Achievement & new horizon" },
+    greeting: { KZ: "Құттықтаймын!", RU: "Поздравляю!", EN: "Cheers to You!" },
+    message: { KZ: "Еңбегіңнің жемісі еселеніп қайтсын.", RU: "Пусть усилия возвращаются сторицей.", EN: "Here is to everything you have built." },
     font: "modern",
     palette: "celebrate",
   },
@@ -244,26 +234,10 @@ const TEMPLATES = [
     category: "friends",
     tag: "FRIENDS",
     symbol: "✺",
-    title: {
-      KZ: "Адал орта",
-      RU: "Свой круг",
-      EN: "Inner Circle",
-    },
-    subtitle: {
-      KZ: "Достық пен шынайы күлкі",
-      RU: "Дружба и искренний смех",
-      EN: "Friendship & honest laughs",
-    },
-    greeting: {
-      KZ: "Рақмет, досым",
-      RU: "Спасибо, друг",
-      EN: "Grateful for You",
-    },
-    message: {
-      KZ: "Қиын сәтте де, қуанышта да қасымда болғаның үшін.",
-      RU: "За поддержку в трудные дни и яркие встречи.",
-      EN: "For showing up through every season.",
-    },
+    title: { KZ: "Адал орта", RU: "Свой круг", EN: "Inner Circle" },
+    subtitle: { KZ: "Достық пен шынайы күлкі", RU: "Дружба и искренний смех", EN: "Friendship & honest laughs" },
+    greeting: { KZ: "Рақмет, досым", RU: "Спасибо, друг", EN: "Grateful for You" },
+    message: { KZ: "Қиын сәтте де, қуанышта да қасымда болғаның үшін.", RU: "За поддержку в трудные дни и яркие встречи.", EN: "For showing up through every season." },
     font: "editorial",
     palette: "friends",
   },
@@ -273,26 +247,10 @@ const TEMPLATES = [
     category: "dream",
     tag: "DREAM",
     symbol: "☾",
-    title: {
-      KZ: "Түнгі арман",
-      RU: "Ночная мечта",
-      EN: "Velvet Dream",
-    },
-    subtitle: {
-      KZ: "Тыныштық пен батыл жоспар",
-      RU: "Тишина и смелые планы",
-      EN: "Calm focus & bold plans",
-    },
-    greeting: {
-      KZ: "Алға ұмтыл",
-      RU: "К новым высотам",
-      EN: "Dream Loudly",
-    },
-    message: {
-      KZ: "Ең батыл армандарың орындалатын уақыт келді.",
-      RU: "Пришло время для самых смелых идей.",
-      EN: "Your boldest chapter is ready to begin.",
-    },
+    title: { KZ: "Түнгі арман", RU: "Ночная мечта", EN: "Velvet Dream" },
+    subtitle: { KZ: "Тыныштық пен батыл жоспар", RU: "Тишина и смелые планы", EN: "Calm focus & bold plans" },
+    greeting: { KZ: "Алға ұмтыл", RU: "К новым высотам", EN: "Dream Loudly" },
+    message: { KZ: "Ең батыл армандарың орындалатын уақыт келді.", RU: "Пришло время для самых смелых идей.", EN: "Your boldest chapter is ready to begin." },
     font: "script",
     palette: "dream",
   },
@@ -302,26 +260,10 @@ const TEMPLATES = [
     category: "vibes",
     tag: "VIBES",
     symbol: "✳",
-    title: {
-      KZ: "Dark Luxury",
-      RU: "Dark Luxury",
-      EN: "Dark Luxury",
-    },
-    subtitle: {
-      KZ: "Минимализм және күлгін сәуле",
-      RU: "Минимализм и фиолетовый свет",
-      EN: "Minimalism & violet glow",
-    },
-    greeting: {
-      KZ: "Ерекше сәт",
-      RU: "Особый момент",
-      EN: "Rare Moment",
-    },
-    message: {
-      KZ: "Кейде бір ауыз жылы сөз бүкіл күннің реңін өзгертеді.",
-      RU: "Иногда одно тёплое слово меняет весь день.",
-      EN: "One thoughtful note can shift the whole day.",
-    },
+    title: { KZ: "Dark Luxury", RU: "Dark Luxury", EN: "Dark Luxury" },
+    subtitle: { KZ: "Минимализм және күлгін сәуле", RU: "Минимализм и фиолетовый свет", EN: "Minimalism & violet glow" },
+    greeting: { KZ: "Ерекше сәт", RU: "Особый момент", EN: "Rare Moment" },
+    message: { KZ: "Кейде бір ауыз жылы сөз бүкіл күннің реңін өзгертеді.", RU: "Иногда одно тёплое слово меняет весь день.", EN: "One thoughtful note can shift the whole day." },
     font: "modern",
     palette: "vibes",
   },
@@ -387,10 +329,14 @@ const I18N = {
     bgError: "Суретті оқу кезінде қате шықты",
     saveCard: "Картаны сақтау",
     downloadPng: "PNG жүктеу",
+    downloadGif: "GIF жүктеу",
+    exportingGif: (pct) => `GIF дайындалуда... ${pct}%`,
     shareCard: "Бөлісу",
     copiedToast: "Сілтеме алмасу буферіне көшірілді",
     savedToast: "Ашықхат «Менің карталарым» бөліміне сақталды",
     downloadedToast: "PNG файл жүктелді",
+    gifDownloadedToast: "GIF файл жүктелді",
+    gifErrorToast: "GIF экспорттау кезінде қате шықты",
     myCardsLabel: "ЖЕКЕ МҰРАҒАТ",
     myCardsTitle: "Менің карталарым",
     myCardsFilterAll: "Барлығы",
@@ -401,6 +347,30 @@ const I18N = {
     deleteCard: "Жою",
     aboutTitle: "Платформа туралы",
     aboutDesc: "CARDLY — қара сәнді эстетикадағы цифрлық құттықтау студиясы. Шаблондар мен жеке карталарды сақтап, бөлісе аласыз.",
+    animStudioLabel: "ANIMATED CARDS PRO",
+    animStudioTitle: "Animation Studio",
+    animEnabled: "Анимацияларды қосу",
+    animPreset: "Анимация пресеті",
+    animTextEffect: "Мәтін эффекті",
+    animBgEffect: "Фон эффекті",
+    animSpeed: "Жылдамдық",
+    animReplay: "Қайта ойнату",
+    animReset: "Қалпына келтіру",
+    animResetToast: "Анимация баптаулары қалпына келтірілді",
+    speedLabels: { slow: "Баяу", normal: "Қалыпты", fast: "Жылдам" },
+    presetLabels: {
+      none: "Жоқ",
+      fadeIn: "Fade In",
+      slideUp: "Slide Up",
+      zoomIn: "Zoom In",
+      floating: "Floating",
+      glow: "Glow",
+      sparkles: "Sparkles",
+      confetti: "Confetti",
+      typewriter: "Typewriter",
+      gradientFlow: "Gradient Flow",
+      heartbeat: "Heartbeat",
+    },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Палитраны таңдаңыз немесе әр түсті қолмен баптаңыз",
     activeThemeLabel: "Белсенді тема",
@@ -471,10 +441,14 @@ const I18N = {
     bgError: "Не удалось загрузить изображение",
     saveCard: "Сохранить открытку",
     downloadPng: "Скачать PNG",
+    downloadGif: "Скачать GIF",
+    exportingGif: (pct) => `Рендер GIF... ${pct}%`,
     shareCard: "Поделиться",
     copiedToast: "Ссылка скопирована в буфер обмена",
     savedToast: "Открытка сохранена в «Мои открытки»",
     downloadedToast: "PNG-файл скачан",
+    gifDownloadedToast: "GIF-файл скачан",
+    gifErrorToast: "Ошибка при экспорте GIF",
     myCardsLabel: "ЛИЧНЫЙ АРХИВ",
     myCardsTitle: "Мои открытки",
     myCardsFilterAll: "Все",
@@ -485,6 +459,30 @@ const I18N = {
     deleteCard: "Удалить",
     aboutTitle: "О платформе",
     aboutDesc: "CARDLY — студия цифровых открыток в эстетике dark luxury с сохранением шаблонов и личных карточек.",
+    animStudioLabel: "ANIMATED CARDS PRO",
+    animStudioTitle: "Animation Studio",
+    animEnabled: "Включить анимации",
+    animPreset: "Пресет анимации",
+    animTextEffect: "Эффект текста",
+    animBgEffect: "Эффект фона",
+    animSpeed: "Скорость",
+    animReplay: "Повторить",
+    animReset: "Сбросить",
+    animResetToast: "Настройки анимации сброшены",
+    speedLabels: { slow: "Медленно", normal: "Обычно", fast: "Быстро" },
+    presetLabels: {
+      none: "Нет",
+      fadeIn: "Fade In",
+      slideUp: "Slide Up",
+      zoomIn: "Zoom In",
+      floating: "Floating",
+      glow: "Glow",
+      sparkles: "Sparkles",
+      confetti: "Confetti",
+      typewriter: "Typewriter",
+      gradientFlow: "Gradient Flow",
+      heartbeat: "Heartbeat",
+    },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Выберите пресет или настройте каждый цвет вручную",
     activeThemeLabel: "Активная тема",
@@ -555,10 +553,14 @@ const I18N = {
     bgError: "Failed to load image",
     saveCard: "Save Card",
     downloadPng: "Download PNG",
+    downloadGif: "Download GIF",
+    exportingGif: (pct) => `Rendering GIF... ${pct}%`,
     shareCard: "Share",
     copiedToast: "Share link copied to clipboard",
     savedToast: "Card saved to My Cards",
     downloadedToast: "PNG downloaded",
+    gifDownloadedToast: "GIF downloaded",
+    gifErrorToast: "GIF export failed",
     myCardsLabel: "PERSONAL ARCHIVE",
     myCardsTitle: "My Cards",
     myCardsFilterAll: "All",
@@ -569,6 +571,30 @@ const I18N = {
     deleteCard: "Delete",
     aboutTitle: "About Platform",
     aboutDesc: "CARDLY is a dark luxury greeting studio with persistent favorites for both templates and custom cards.",
+    animStudioLabel: "ANIMATED CARDS PRO",
+    animStudioTitle: "Animation Studio",
+    animEnabled: "Enable Animations",
+    animPreset: "Animation Preset",
+    animTextEffect: "Text Effect",
+    animBgEffect: "Background Effect",
+    animSpeed: "Speed",
+    animReplay: "Replay",
+    animReset: "Reset",
+    animResetToast: "Animation settings reset",
+    speedLabels: { slow: "Slow", normal: "Normal", fast: "Fast" },
+    presetLabels: {
+      none: "None",
+      fadeIn: "Fade In",
+      slideUp: "Slide Up",
+      zoomIn: "Zoom In",
+      floating: "Floating",
+      glow: "Glow",
+      sparkles: "Sparkles",
+      confetti: "Confetti",
+      typewriter: "Typewriter",
+      gradientFlow: "Gradient Flow",
+      heartbeat: "Heartbeat",
+    },
     themeStudioTitle: "Custom Theme Studio",
     themeStudioSubtitle: "Choose a preset or fine-tune every color token",
     activeThemeLabel: "Active theme",
@@ -706,6 +732,18 @@ function getCardPosition(card) {
   };
 }
 
+function getCardAnimation(card) {
+  const anim = card?.animation;
+  if (!anim || typeof anim !== "object") return { ...DEFAULT_ANIMATION };
+  return {
+    enabled: typeof anim.enabled === "boolean" ? anim.enabled : true,
+    preset: ANIMATION_PRESETS.includes(anim.preset) ? anim.preset : DEFAULT_ANIMATION.preset,
+    textEffect: TEXT_ANIMATIONS.includes(anim.textEffect) ? anim.textEffect : DEFAULT_ANIMATION.textEffect,
+    bgEffect: BG_ANIMATIONS.includes(anim.bgEffect) ? anim.bgEffect : DEFAULT_ANIMATION.bgEffect,
+    speed: ANIMATION_SPEEDS.includes(anim.speed) ? anim.speed : DEFAULT_ANIMATION.speed,
+  };
+}
+
 function readLegacyMyCards() {
   const primary = readStorageArray(STORAGE_KEYS.cards);
   if (primary.length > 0) return primary;
@@ -727,6 +765,7 @@ function readLegacyMyCards() {
 
 function buildDesignSnapshot(source) {
   const pos = getCardPosition(source);
+  const anim = getCardAnimation(source);
   return {
     name: source.name ?? source.recipient ?? "",
     message: source.message ?? "",
@@ -737,6 +776,7 @@ function buildDesignSnapshot(source) {
     alignment: ALIGNMENTS.includes(source.alignment) ? source.alignment : "left",
     background: source.background ?? null,
     position: { x: pos.x, y: pos.y },
+    animation: { ...anim },
   };
 }
 
@@ -772,6 +812,7 @@ export default function App() {
       palette: first.palette,
       background: null,
       position: { ...DEFAULT_POSITION },
+      animation: { ...DEFAULT_ANIMATION },
       tag: first.tag,
       symbol: first.symbol,
     };
@@ -785,6 +826,8 @@ export default function App() {
   const [previewDevice, setPreviewDevice] = useState("desktop");
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+  const [gifProgress, setGifProgress] = useState(null); // null | 0..100
 
   const [toast, setToast] = useState("");
   const fileInputRef = useRef(null);
@@ -843,7 +886,7 @@ export default function App() {
   const showToast = (msg) => {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
+    toastTimerRef.current = window.setTimeout(() => setToast(""), 2800);
   };
 
   const activePreset = THEME_PRESETS[themeState.presetId] || THEME_PRESETS.dark;
@@ -930,6 +973,39 @@ export default function App() {
     });
   };
 
+  const updateAnimation = (patch) => {
+    commitDraftChange((prev) => ({
+      ...prev,
+      animation: { ...prev.animation, ...patch },
+    }));
+    setReplayKey((k) => k + 1);
+  };
+
+  const selectAnimationPreset = (preset) => {
+    const isBgPreset = BG_ANIMATIONS.includes(preset);
+    const isTextPreset = TEXT_ANIMATIONS.includes(preset);
+    commitDraftChange((prev) => ({
+      ...prev,
+      animation: {
+        ...prev.animation,
+        enabled: true,
+        preset,
+        textEffect: isTextPreset ? preset : prev.animation.textEffect,
+        bgEffect: isBgPreset ? preset : prev.animation.bgEffect,
+      },
+    }));
+    setReplayKey((k) => k + 1);
+  };
+
+  const resetAnimationSettings = () => {
+    commitDraftChange((prev) => ({
+      ...prev,
+      animation: { ...DEFAULT_ANIMATION },
+    }));
+    setReplayKey((k) => k + 1);
+    showToast(t.animResetToast);
+  };
+
   const handleUndo = () => {
     setHistory((h) => {
       if (h.past.length === 0) return h;
@@ -939,6 +1015,7 @@ export default function App() {
         ...prev,
         ...previousSnap,
         position: { ...previousSnap.position },
+        animation: { ...previousSnap.animation },
       }));
       return {
         past: h.past.slice(0, -1),
@@ -956,6 +1033,7 @@ export default function App() {
         ...prev,
         ...nextSnap,
         position: { ...nextSnap.position },
+        animation: { ...nextSnap.animation },
       }));
       return {
         past: [...h.past, currentSnap],
@@ -1096,6 +1174,7 @@ export default function App() {
       tag: tpl.tag,
       symbol: tpl.symbol,
     }));
+    setReplayKey((k) => k + 1);
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -1118,6 +1197,7 @@ export default function App() {
       palette: draft.palette,
       background: draft.background || null,
       position: { x: draft.position.x, y: draft.position.y },
+      animation: { ...draft.animation },
       tag: draft.tag || existingCard?.tag || "CUSTOM",
       symbol: draft.symbol || existingCard?.symbol || "✦",
       updatedAt: new Date().toISOString(),
@@ -1148,11 +1228,13 @@ export default function App() {
       palette: getCardPalette(card),
       background: getCardBackground(card),
       position: getCardPosition(card),
+      animation: getCardAnimation(card),
       tag: card?.tag || "CUSTOM",
       symbol: card?.symbol || "✦",
     };
     setDraft(nextDraft);
     setHistory({ past: [], future: [] });
+    setReplayKey((k) => k + 1);
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -1175,13 +1257,12 @@ export default function App() {
     ctx.closePath();
   };
 
-  const renderCanvasExport = (bgImage) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1350;
+  const renderCardFrame = (canvas, bgImage, phase) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const anim = draft.animation || DEFAULT_ANIMATION;
+    const isAnim = anim.enabled;
     const paletteGradients = {
       birthday: ["#48265e", "#17152c"],
       love: ["#542442", "#211328"],
@@ -1192,7 +1273,8 @@ export default function App() {
     };
     const [c1, c2] = paletteGradients[draft.palette] || paletteGradients.birthday;
 
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    const shift = isAnim && anim.bgEffect === "gradientFlow" ? Math.sin(phase * Math.PI * 2) * 140 : 0;
+    const grad = ctx.createLinearGradient(shift, 0, canvas.width - shift, canvas.height);
     grad.addColorStop(0, c1);
     grad.addColorStop(1, c2);
     ctx.fillStyle = grad;
@@ -1227,6 +1309,34 @@ export default function App() {
       ctx.fill();
     }
 
+    if (isAnim && anim.bgEffect === "sparkles") {
+      const dots = [
+        [180, 280, 5],
+        [820, 360, 6],
+        [440, 880, 4],
+        [920, 1020, 5],
+        [260, 1140, 4],
+      ];
+      for (let i = 0; i < dots.length; i += 1) {
+        const [dx, dy, r] = dots[i];
+        const alpha = 0.35 + 0.6 * Math.abs(Math.sin(phase * Math.PI * 2 + i));
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (isAnim && anim.bgEffect === "confetti") {
+      const colors = ["#ff79c6", "#67e8f9", "#fde047", "#c084fc"];
+      for (let i = 0; i < 18; i += 1) {
+        const cx = ((i * 137) % (canvas.width - 140)) + 70;
+        const cy = ((i * 193 + phase * 320) % (canvas.height - 140)) + 70;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(cx, cy, 18, 8);
+      }
+    }
+
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
     ctx.lineWidth = 3;
     drawRoundedRect(ctx, 56, 56, canvas.width - 112, canvas.height - 112, 24);
@@ -1234,7 +1344,11 @@ export default function App() {
 
     const align = draft.alignment || "left";
     const anchorX = clamp((draft.position.x / 100) * canvas.width, 120, canvas.width - 120);
-    const anchorY = clamp((draft.position.y / 100) * canvas.height, 260, canvas.height - 260);
+    const floatOffset =
+      isAnim && (anim.textEffect === "floating" || anim.bgEffect === "floating")
+        ? Math.sin(phase * Math.PI * 2) * 18
+        : 0;
+    const anchorY = clamp((draft.position.y / 100) * canvas.height + floatOffset, 260, canvas.height - 260);
 
     const sizeMap = {
       sm: { title: 62, body: 32 },
@@ -1243,17 +1357,45 @@ export default function App() {
     };
     const sizes = sizeMap[draft.size] || sizeMap.md;
 
+    let scaleFactor = 1;
+    if (isAnim && anim.textEffect === "heartbeat") {
+      scaleFactor = 1 + Math.sin(phase * Math.PI * 2) * 0.04;
+    } else if (isAnim && anim.textEffect === "zoomIn") {
+      scaleFactor = 0.92 + Math.min(1, phase * 1.4) * 0.08;
+    }
+
+    const fadeAlpha =
+      isAnim && (anim.textEffect === "fadeIn" || anim.textEffect === "slideUp")
+        ? Math.min(1, 0.35 + phase * 1.2)
+        : 1;
+
     ctx.textAlign = "left";
     ctx.fillStyle = "#f5f3ff";
     ctx.font = "700 28px Inter, sans-serif";
     ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110, 145);
 
+    ctx.save();
+    ctx.translate(anchorX, anchorY);
+    ctx.scale(scaleFactor, scaleFactor);
+    ctx.globalAlpha = fadeAlpha;
     ctx.textAlign = align;
-    let cursorY = anchorY;
+
+    let cursorY = 0;
 
     if (draft.name) {
       ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, anchorX, cursorY - 120);
+      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, 0, -120);
+    }
+
+    const fullGreeting = draft.greeting || t.heroTitleTop;
+    const visibleGreeting =
+      isAnim && anim.textEffect === "typewriter"
+        ? fullGreeting.slice(0, Math.max(1, Math.ceil(fullGreeting.length * Math.min(1, phase * 1.35))))
+        : fullGreeting;
+
+    if (isAnim && anim.textEffect === "glow") {
+      ctx.shadowColor = themeState.colors.accent;
+      ctx.shadowBlur = 18 + Math.sin(phase * Math.PI * 2) * 14;
     }
 
     ctx.font =
@@ -1262,7 +1404,8 @@ export default function App() {
         : draft.font === "modern"
           ? `700 ${sizes.title}px Inter, sans-serif`
           : `${sizes.title}px Georgia, serif`;
-    ctx.fillText(draft.greeting || t.heroTitleTop, anchorX, cursorY);
+    ctx.fillText(visibleGreeting, 0, cursorY);
+    ctx.shadowBlur = 0;
 
     ctx.fillStyle = "rgba(245,243,255,0.92)";
     ctx.font = `400 ${sizes.body}px Inter, sans-serif`;
@@ -1272,7 +1415,7 @@ export default function App() {
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
       if (ctx.measureText(test).width > 820) {
-        ctx.fillText(line, anchorX, cursorY);
+        ctx.fillText(line, 0, cursorY);
         line = word;
         cursorY += sizes.body * 1.45;
       } else {
@@ -1280,15 +1423,24 @@ export default function App() {
       }
     }
     if (line) {
-      ctx.fillText(line, anchorX, cursorY);
+      ctx.fillText(line, 0, cursorY);
       cursorY += sizes.body * 1.45;
     }
 
     if (draft.sender) {
       ctx.fillStyle = "#f5f3ff";
       ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, anchorX, cursorY + 18);
+      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, 0, cursorY + 18);
     }
+
+    ctx.restore();
+  };
+
+  const renderCanvasExport = (bgImage) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    renderCardFrame(canvas, bgImage, 1);
 
     const link = document.createElement("a");
     link.download = `cardly-${Date.now()}.png`;
@@ -1308,6 +1460,66 @@ export default function App() {
     img.src = draft.background;
   };
 
+  const exportAnimatedGif = (bgImage) => {
+    if (gifProgress !== null) return;
+    const frameCount = 12;
+    const frames = [];
+    const canvas = document.createElement("canvas");
+    canvas.width = 540;
+    canvas.height = 675;
+
+    for (let i = 0; i < frameCount; i += 1) {
+      const phase = i / frameCount;
+      renderCardFrame(canvas, bgImage, phase);
+      frames.push(canvas.toDataURL("image/png"));
+    }
+
+    const speedIntervalMap = { slow: 0.22, normal: 0.14, fast: 0.08 };
+    const interval = speedIntervalMap[draft.animation?.speed] || 0.14;
+
+    setGifProgress(15);
+    showToast(t.exportingGif(15));
+
+    gifshot.createGIF(
+      {
+        images: frames,
+        gifWidth: 540,
+        gifHeight: 675,
+        interval,
+        numWorkers: 2,
+        progressCallback: (captureProgress) => {
+          const pct = Math.min(99, Math.max(20, Math.round(captureProgress * 100)));
+          setGifProgress(pct);
+        },
+      },
+      (obj) => {
+        if (obj?.error || !obj?.image) {
+          setGifProgress(null);
+          showToast(t.gifErrorToast);
+          return;
+        }
+        const link = document.createElement("a");
+        link.download = `cardly-${Date.now()}.gif`;
+        link.href = obj.image;
+        link.click();
+        setGifProgress(null);
+        showToast(t.gifDownloadedToast);
+      }
+    );
+  };
+
+  const handleDownloadGif = () => {
+    if (gifProgress !== null) return;
+    if (!draft.background) {
+      exportAnimatedGif(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => exportAnimatedGif(img);
+    img.onerror = () => exportAnimatedGif(null);
+    img.src = draft.background;
+  };
+
   const handleShareCard = async () => {
     const payload = btoa(
       unescape(
@@ -1323,6 +1535,7 @@ export default function App() {
             a: draft.alignment,
             x: Math.round(draft.position.x),
             y: Math.round(draft.position.y),
+            anim: draft.animation,
           })
         )
       )
@@ -1339,6 +1552,7 @@ export default function App() {
   };
 
   const activeTemplate = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
+  const draftAnim = draft.animation || DEFAULT_ANIMATION;
 
   const previewStyle = {
     transform: `scale(${zoom})`,
@@ -1368,6 +1582,14 @@ export default function App() {
     { key: "text", label: t.colorText },
     { key: "button", label: t.colorButton },
   ];
+
+  const previewAnimClass = draftAnim.enabled
+    ? `anim-enabled anim-speed-${draftAnim.speed} anim-bg-${draftAnim.bgEffect} anim-preset-${draftAnim.preset}`
+    : "anim-disabled";
+
+  const previewTextAnimClass = draftAnim.enabled
+    ? `anim-text-${draftAnim.textEffect}`
+    : "";
 
   return (
     <div
@@ -1892,12 +2114,125 @@ export default function App() {
                 </div>
               </div>
 
+              <div className="animation-studio-panel">
+                <div className="anim-panel-header">
+                  <div>
+                    <div className="section-label">{t.animStudioLabel}</div>
+                    <h3>{t.animStudioTitle}</h3>
+                  </div>
+                  <label className="anim-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draftAnim.enabled}
+                      onChange={(e) => updateAnimation({ enabled: e.target.checked })}
+                    />
+                    <span>{t.animEnabled}</span>
+                  </label>
+                </div>
+
+                <div className="control-row">
+                  <span>{t.animPreset}</span>
+                  <div className="chip-group">
+                    {ANIMATION_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`chip ${draftAnim.preset === preset ? "active" : ""}`}
+                        onClick={() => selectAnimationPreset(preset)}
+                      >
+                        {t.presetLabels[preset] || preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="control-row">
+                  <span>{t.animTextEffect}</span>
+                  <div className="chip-group">
+                    {TEXT_ANIMATIONS.map((effect) => (
+                      <button
+                        key={effect}
+                        type="button"
+                        className={`chip ${draftAnim.textEffect === effect ? "active" : ""}`}
+                        onClick={() => updateAnimation({ textEffect: effect, enabled: true })}
+                      >
+                        {t.presetLabels[effect] || effect}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="control-row">
+                  <span>{t.animBgEffect}</span>
+                  <div className="chip-group">
+                    {BG_ANIMATIONS.map((effect) => (
+                      <button
+                        key={effect}
+                        type="button"
+                        className={`chip ${draftAnim.bgEffect === effect ? "active" : ""}`}
+                        onClick={() => updateAnimation({ bgEffect: effect, enabled: true })}
+                      >
+                        {t.presetLabels[effect] || effect}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="control-row">
+                  <span>{t.animSpeed}</span>
+                  <div className="chip-group">
+                    {ANIMATION_SPEEDS.map((speed) => (
+                      <button
+                        key={speed}
+                        type="button"
+                        className={`chip ${draftAnim.speed === speed ? "active" : ""}`}
+                        onClick={() => updateAnimation({ speed })}
+                      >
+                        {t.speedLabels[speed] || speed}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="editor-actions">
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={() => setReplayKey((k) => k + 1)}
+                  >
+                    ↻ {t.animReplay}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={resetAnimationSettings}
+                  >
+                    {t.animReset}
+                  </button>
+                </div>
+              </div>
+
               <div className="editor-actions">
                 <button type="button" className="primary-button" onClick={handleSaveCard}>
                   {t.saveCard}
                 </button>
                 <button type="button" className="ghost-btn" onClick={handleDownloadPng}>
                   {t.downloadPng}
+                </button>
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  onClick={handleDownloadGif}
+                  disabled={gifProgress !== null}
+                >
+                  {gifProgress !== null ? (
+                    <span className="export-spinner-wrap">
+                      <span className="btn-spinner" aria-hidden="true" />
+                      {t.exportingGif(gifProgress)}
+                    </span>
+                  ) : (
+                    t.downloadGif
+                  )}
                 </button>
                 <button type="button" className="ghost-btn" onClick={handleShareCard}>
                   {t.shareCard}
@@ -1954,10 +2289,18 @@ export default function App() {
 
               <div className="preview-stage">
                 <div
+                  key={`preview-${replayKey}`}
                   ref={previewCanvasRef}
                   style={previewStyle}
-                  className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""}`}
+                  className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""} ${previewAnimClass}`}
                 >
+                  {draftAnim.enabled && draftAnim.bgEffect === "sparkles" && (
+                    <div className="fx-layer fx-sparkles" aria-hidden="true" />
+                  )}
+                  {draftAnim.enabled && draftAnim.bgEffect === "confetti" && (
+                    <div className="fx-layer fx-confetti" aria-hidden="true" />
+                  )}
+
                   <div className="art-top">
                     <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
                     <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
@@ -1969,7 +2312,7 @@ export default function App() {
 
                   <div
                     style={draggableTextStyle}
-                    className={`art-content draggable-content ${isDragging ? "dragging" : ""}`}
+                    className={`art-content draggable-content ${previewTextAnimClass} ${isDragging ? "dragging" : ""}`}
                     onPointerDown={handleDragPointerDown}
                     onPointerMove={handleDragPointerMove}
                     onPointerUp={handleDragPointerUp}
@@ -2034,6 +2377,7 @@ export default function App() {
                 const alignment = getCardAlignment(card);
                 const bg = getCardBackground(card);
                 const pos = getCardPosition(card);
+                const anim = getCardAnimation(card);
 
                 const cardStyle = bg
                   ? {
@@ -2050,6 +2394,14 @@ export default function App() {
                   transform: "translate(-50%, -50%)",
                 };
 
+                const cardAnimClass = anim.enabled
+                  ? `anim-enabled anim-speed-${anim.speed} anim-bg-${anim.bgEffect} anim-preset-${anim.preset}`
+                  : "anim-disabled";
+
+                const cardTextAnimClass = anim.enabled
+                  ? `anim-text-${anim.textEffect}`
+                  : "";
+
                 return (
                   <article
                     key={cardId}
@@ -2057,8 +2409,15 @@ export default function App() {
                   >
                     <div
                       style={cardStyle}
-                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${bg ? "has-custom-bg" : ""}`}
+                      className={`template-art ${palette} font-${font} size-${size} align-${alignment} ${bg ? "has-custom-bg" : ""} ${cardAnimClass}`}
                     >
+                      {anim.enabled && anim.bgEffect === "sparkles" && (
+                        <div className="fx-layer fx-sparkles" aria-hidden="true" />
+                      )}
+                      {anim.enabled && anim.bgEffect === "confetti" && (
+                        <div className="fx-layer fx-confetti" aria-hidden="true" />
+                      )}
+
                       <button
                         type="button"
                         className={`fav-btn fav-btn-corner ${isCardFav ? "active" : ""}`}
@@ -2076,7 +2435,10 @@ export default function App() {
 
                       {!bg && <div className="art-decoration">{card?.symbol || "✦"}</div>}
 
-                      <div style={savedContentStyle} className="art-content positioned-content">
+                      <div
+                        style={savedContentStyle}
+                        className={`art-content positioned-content ${cardTextAnimClass}`}
+                      >
                         <small>{recipient || sender || "CARDLY"}</small>
                         <h3>{greeting}</h3>
                         <p>{message}</p>
