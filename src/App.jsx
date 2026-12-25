@@ -35,6 +35,9 @@ const translations = {
     errorDownload: "Ашықхатты жүктеу мүмкін болмады.",
     errorShare: "Бөлісу мүмкін болмады.", copied: "Құттықтау мәтіні көшірілді!",
     errorCopy: "Мәтінді көшіру мүмкін болмады.",
+    designOptions: "ДИЗАЙН БАПТАУЛАРЫ", colorLabel: "Түс палитрасы", fontLabel: "Қаріп", sizeLabel: "Мәтін өлшемі", alignLabel: "Мәтінді туралау",
+    alignLeft: "Сол жақ", alignCenter: "Орта", alignRight: "Оң жақ",
+    paletteViolet: "Күлгін", paletteRose: "Қызғылт", paletteOcean: "Мұхит", paletteForest: "Орман", paletteGold: "Алтын", paletteMono: "Монохром",
     titles: ["Birthday Magic", "For Someone Special", "Congratulations", "Best Friends", "Dream Big", "Good Vibes"],
     messages: [
       "Бүгінгі күнің ерекше болсын!", "Сенің барың — үлкен бақыт.",
@@ -65,6 +68,9 @@ const translations = {
     errorDownload: "Не удалось скачать открытку.",
     errorShare: "Не удалось поделиться.", copied: "Текст поздравления скопирован!",
     errorCopy: "Не удалось скопировать текст.",
+    designOptions: "НАСТРОЙКИ ДИЗАЙНА", colorLabel: "Цветовая палитра", fontLabel: "Шрифт", sizeLabel: "Размер текста", alignLabel: "Выравнивание текста",
+    alignLeft: "Слева", alignCenter: "По центру", alignRight: "Справа",
+    paletteViolet: "Фиолетовый", paletteRose: "Розовый", paletteOcean: "Океан", paletteForest: "Лес", paletteGold: "Золото", paletteMono: "Монохром",
     titles: ["Волшебный день рождения", "Для особенного человека", "Поздравляем", "Лучшие друзья", "Мечтай смело", "Позитив"],
     messages: [
       "Пусть твой день будет особенным!", "Ты — настоящее счастье.",
@@ -95,6 +101,9 @@ const translations = {
     errorDownload: "Could not download the card.",
     errorShare: "Could not share the card.", copied: "Greeting text copied!",
     errorCopy: "Could not copy the text.",
+    designOptions: "DESIGN SETTINGS", colorLabel: "Color palette", fontLabel: "Font", sizeLabel: "Text size", alignLabel: "Text alignment",
+    alignLeft: "Left", alignCenter: "Center", alignRight: "Right",
+    paletteViolet: "Violet", paletteRose: "Rose", paletteOcean: "Ocean", paletteForest: "Forest", paletteGold: "Gold", paletteMono: "Monochrome",
     titles: ["Birthday Magic", "For Someone Special", "Congratulations", "Best Friends", "Dream Big", "Good Vibes"],
     messages: [
       "Hope your day is truly special!", "Having you in my life is a gift.",
@@ -102,6 +111,15 @@ const translations = {
       "May all your dreams come true!", "May every day be filled with joy!"
     ]
   }
+};
+
+const palettes = {
+  violet: { background: "linear-gradient(145deg, #48265e, #17152c)", color: "#efd5ff" },
+  rose: { background: "linear-gradient(145deg, #71334f, #2b172c)", color: "#ffe0ed" },
+  ocean: { background: "linear-gradient(145deg, #244d78, #121e38)", color: "#dceeff" },
+  forest: { background: "linear-gradient(145deg, #286052, #142d2c)", color: "#d8fff0" },
+  gold: { background: "linear-gradient(145deg, #75603a, #30251b)", color: "#fff0c9" },
+  mono: { background: "linear-gradient(145deg, #454550, #17171d)", color: "#f1f1f5" }
 };
 
 function App() {
@@ -112,6 +130,10 @@ function App() {
   const [message, setMessage] = useState("");
   const [sender, setSender] = useState("Ізгі тілекпен");
   const [language, setLanguage] = useState("KZ");
+  const [palette, setPalette] = useState("violet");
+  const [fontStyle, setFontStyle] = useState("Georgia, serif");
+  const [textSize, setTextSize] = useState(13);
+  const [textAlign, setTextAlign] = useState("center");
   const t = translations[language];
 
   const categoryLabels = {
@@ -131,6 +153,10 @@ function App() {
     setMessage(t.messages[card.id - 1]);
     setName(t.dear);
     setSender(t.regards);
+    setPalette("violet");
+    setFontStyle("Georgia, serif");
+    setTextSize(13);
+    setTextAlign("center");
   }
 
   async function downloadCard() {
@@ -356,12 +382,21 @@ function App() {
             </div>
 
             <div className="editor-layout">
-              <div ref={previewRef} className={`editor-preview ${selected.theme}`}>
+              <div
+                ref={previewRef}
+                className={`editor-preview ${selected.theme}`}
+                style={{
+                  background: palettes[palette].background,
+                  color: palettes[palette].color,
+                  textAlign,
+                  alignItems: textAlign === "left" ? "flex-start" : textAlign === "right" ? "flex-end" : "center"
+                }}
+              >
                 <div className="preview-top">CARDLY / PERSONAL EDITION</div>
                 <div className="preview-emoji">{selected.emoji}</div>
                 <small>{t.for}</small>
-                <h3>{name || t.dear}</h3>
-                <p>{message}</p>
+                <h3 style={{ fontFamily: fontStyle, fontSize: `${Math.round(textSize * 2.2)}px`, textAlign }}>{name || t.dear}</h3>
+                <p style={{ fontFamily: fontStyle, fontSize: `${textSize}px`, textAlign }}>{message}</p>
                 <div className="preview-sender">{sender}</div>
                 <div className="preview-bottom">{t.designed} ✳</div>
               </div>
@@ -388,6 +423,44 @@ function App() {
                   onChange={e => setSender(e.target.value)}
                   placeholder={t.senderPlaceholder}
                 />
+
+                <div className="design-controls">
+                  <div className="design-controls-title">{t.designOptions}</div>
+                  <label>{t.colorLabel}</label>
+                  <div className="palette-options">
+                    {Object.entries(palettes).map(([key, value]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`palette-swatch ${palette === key ? "active" : ""}`}
+                        style={{ background: value.background }}
+                        onClick={() => setPalette(key)}
+                        aria-label={t[`palette${key.charAt(0).toUpperCase()}${key.slice(1)}`]}
+                        title={t[`palette${key.charAt(0).toUpperCase()}${key.slice(1)}`]}
+                      />
+                    ))}
+                  </div>
+
+                  <label htmlFor="card-font">{t.fontLabel}</label>
+                  <select id="card-font" className="design-select" value={fontStyle} onChange={e => setFontStyle(e.target.value)}>
+                    <option value="Georgia, serif">Elegant Serif</option>
+                    <option value="Inter, Segoe UI, sans-serif">Modern Sans</option>
+                    <option value="Courier New, monospace">Typewriter</option>
+                    <option value="cursive">Handwritten</option>
+                  </select>
+
+                  <div className="size-control">
+                    <label htmlFor="card-size">{t.sizeLabel}: {textSize}px</label>
+                    <input id="card-size" type="range" min="10" max="24" value={textSize} onChange={e => setTextSize(Number(e.target.value))} />
+                  </div>
+
+                  <label>{t.alignLabel}</label>
+                  <div className="alignment-options">
+                    <button type="button" className={textAlign === "left" ? "active" : ""} onClick={() => setTextAlign("left")}>{t.alignLeft}</button>
+                    <button type="button" className={textAlign === "center" ? "active" : ""} onClick={() => setTextAlign("center")}>{t.alignCenter}</button>
+                    <button type="button" className={textAlign === "right" ? "active" : ""} onClick={() => setTextAlign("right")}>{t.alignRight}</button>
+                  </div>
+                </div>
 
                 <button className="primary-button editor-share" onClick={downloadCard}>
                   {t.download} <span>↓</span>
