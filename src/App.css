@@ -1263,3 +1263,150 @@ footer p, footer > span {
     height: 34px;
   }
 }
+/* ===== MY CARDS SECTION ===== */
+
+.my-cards-section {
+  padding: 100px 7%;
+  position: relative;
+  scroll-margin-top: 80px;
+}
+
+.my-cards-section > .section-label {
+  color: #a78bfa;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.my-cards-section > h2 {
+  font-size: clamp(32px, 5vw, 52px);
+  color: #fff;
+  margin: 0 0 14px;
+}
+
+.my-cards-section > p {
+  color: #9994aa;
+  margin-bottom: 38px;
+}
+
+.empty-cards {
+  min-height: 220px;
+  border: 1px dashed rgba(167, 139, 250, 0.3);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+}
+
+.empty-cards span {
+  color: #a78bfa;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.empty-cards p {
+  color: #aaa4ba;
+  margin: 5px;
+}
+
+.my-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+}
+
+.my-card {
+  padding: 25px;
+  border: 1px solid rgba(167, 139, 250, 0.16);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #191627, #100f18);
+  transition: 0.3s ease;
+}
+
+.my-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 15px 40px rgba(120, 70, 220, 0.12);
+}
+
+.my-card-emoji {
+  font-size: 38px;
+  margin-bottom: 18px;
+}
+
+.my-card h3 {
+  color: #fff;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.my-card p {
+  color: #aaa4ba;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.my-card small {
+  display: block;
+  color: #8d849f;
+  margin-top: 15px;
+}
+
+.my-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.my-card-actions button {
+  flex: 1;
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: rgba(167, 139, 250, 0.1);
+  color: #c4b5fd;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.my-card-actions button:hover {
+  background: #8b5cf6;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .my-cards-section {
+    padding: 65px 5%;
+  }
+
+  .my-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.my-cards-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: rgba(167, 139, 250, 0.18);
+  color: #c4b5fd;
+  font-size: 11px;
+}
+
+.empty-cards h3 {
+  color: #fff;
+  margin: 12px 0;
+}
+
+.empty-cards .primary-button {
+  margin-top: 20px;
+  text-decoration: none;
+}

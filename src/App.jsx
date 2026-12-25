@@ -130,6 +130,15 @@ function App() {
   const [message, setMessage] = useState("");
   const [sender, setSender] = useState("Ізгі тілекпен");
   const [language, setLanguage] = useState("KZ");
+  const [myCards, setMyCards] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem("cardly-my-cards")) || [];
+  } catch {
+    return [];
+  }
+});
+
+const [showMyCards, setShowMyCards] = useState(false);
   const [palette, setPalette] = useState("violet");
   const [fontStyle, setFontStyle] = useState("Georgia, serif");
   const [textSize, setTextSize] = useState(13);
@@ -193,7 +202,27 @@ function App() {
       }
     }
   }
+function saveCard() {
+  if (!selected) return;
 
+  const newCard = {
+    id: Date.now(),
+    templateId: selected.id,
+    theme: selected.theme,
+    emoji: selected.emoji,
+    name,
+    message,
+    sender,
+    favorite: false
+  };
+
+  const updatedCards = [newCard, ...myCards];
+
+  setMyCards(updatedCards);
+  localStorage.setItem("cardly-my-cards", JSON.stringify(updatedCards));
+
+  alert("Картаң сақталды!");
+}
   return (
     <div className="app">
       <div className="ambient ambient-one"></div>
@@ -205,9 +234,14 @@ function App() {
         </a>
 
         <div className="nav-links">
-          <a href="#gallery">{t.gallery}</a>
-          <a href="#about">{t.about}</a>
-        </div>
+  <a href="#gallery">{t.gallery}</a>
+  <a href="#my-cards">
+    {language === "KZ" ? "Менің карталарым" :
+     language === "RU" ? "Мои открытки" : "My Cards"}
+    <span className="my-cards-count">{myCards.length}</span>
+  </a>
+  <a href="#about">{t.about}</a>
+</div>
 
         <div className="nav-actions">
           <select value={language} onChange={e => setLanguage(e.target.value)}>
@@ -351,7 +385,84 @@ function App() {
             ))}
           </div>
         </section>
+<section className="my-cards-section" id="my-cards">
+  <div className="section-label">02 / MY COLLECTION</div>
 
+  <h2>
+    {language === "KZ" ? "Менің карталарым" :
+     language === "RU" ? "Мои открытки" : "My Cards"}
+  </h2>
+
+  <p>
+    {language === "KZ" ? "Өзің жасаған ерекше ашықхаттар жинағы." :
+     language === "RU" ? "Коллекция созданных тобой открыток." :
+     "Your personal collection of greeting cards."}
+  </p>
+
+  {myCards.length === 0 ? (
+    <div className="empty-cards">
+      <span>✦</span>
+      <h3>
+        {language === "KZ" ? "Әзірге карталар жоқ" :
+         language === "RU" ? "Пока открыток нет" :
+         "No cards yet"}
+      </h3>
+      <p>
+        {language === "KZ" ? "Галереядан шаблон таңдап, алғашқы ашықхатыңды жаса." :
+         language === "RU" ? "Выбери шаблон в галерее и создай свою первую открытку." :
+         "Choose a template from the gallery and create your first card."}
+      </p>
+      <a href="#gallery" className="primary-button">
+        {t.create} ↗
+      </a>
+    </div>
+  ) : (
+    <div className="my-cards-grid">
+      {myCards.map((card) => (
+        <article className="my-card" key={card.id}>
+          <div className="my-card-emoji">{card.emoji}</div>
+
+          <h3>{card.name || "CARDLY"}</h3>
+          <p>{card.message}</p>
+          <small>{card.sender}</small>
+
+          <div className="my-card-actions">
+            <button onClick={() => {
+              const template = cards.find(
+                item => item.id === card.templateId
+              );
+
+              if (template) {
+                setSelected(template);
+                setName(card.name);
+                setMessage(card.message);
+                setSender(card.sender);
+              }
+            }}>
+              {language === "KZ" ? "Өңдеу" :
+               language === "RU" ? "Изменить" : "Edit"}
+            </button>
+
+            <button onClick={() => {
+              const updated = myCards.filter(
+                item => item.id !== card.id
+              );
+
+              setMyCards(updated);
+              localStorage.setItem(
+                "cardly-my-cards",
+                JSON.stringify(updated)
+              );
+            }}>
+              {language === "KZ" ? "Өшіру" :
+               language === "RU" ? "Удалить" : "Delete"}
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
         <section className="about-section" id="about">
           <div className="about-decoration">✳</div>
           <div className="about-content">
@@ -468,6 +579,9 @@ function App() {
                 <button className="primary-button editor-share" onClick={shareCard}>
                   {t.share} <span>↗</span>
                 </button>
+                <button className="primary-button editor-share" onClick={saveCard}>
+  ✦ Менің карталарыма сақтау
+</button>
                 <button className="editor-cancel" onClick={() => setSelected(null)}>
                   {t.close}
                 </button>
