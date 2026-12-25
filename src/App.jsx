@@ -189,6 +189,7 @@ const PALETTES = ["birthday", "love", "celebrate", "friends", "dream", "vibes"];
 const FONTS = ["editorial", "script", "modern"];
 const SIZES = ["sm", "md", "lg"];
 const ALIGNMENTS = ["left", "center", "right"];
+const DEFAULT_POSITION = { x: 50, y: 68 };
 
 const I18N = {
   KZ: {
@@ -218,10 +219,17 @@ const I18N = {
     emptyFavTitle: "Таңдаулы шаблондар әлі жоқ",
     emptyFavDesc: "Кез келген шаблонның бұрышындағы ♥ батырмасын басып, осында сақтаңыз.",
     emptyFavCta: "Барлық шаблондарды көру",
-    editorLabel: "СТУДИЯ РЕДАКТОРЫ",
+    editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Ашықхатты баптау",
     undo: "Болдырмау",
     redo: "Қайталау",
+    previewDesktop: "Desktop",
+    previewMobile: "Mobile",
+    zoomOut: "−",
+    zoomIn: "+",
+    centerText: "Ортаға",
+    dragHint: "Мәтінді сүйреп орналастырыңыз",
+    posLabel: (x, y) => `X: ${Math.round(x)}% · Y: ${Math.round(y)}%`,
     fieldRecipient: "Кімге (аты)",
     fieldGreeting: "Құттықтау",
     fieldMessage: "Мәтін",
@@ -278,10 +286,17 @@ const I18N = {
     emptyFavTitle: "Избранных шаблонов пока нет",
     emptyFavDesc: "Нажмите ♥ в углу любого шаблона, чтобы сохранить его здесь.",
     emptyFavCta: "Показать все шаблоны",
-    editorLabel: "РЕДАКТОР СТУДИИ",
+    editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Настройка открытки",
     undo: "Отменить",
     redo: "Повторить",
+    previewDesktop: "Desktop",
+    previewMobile: "Mobile",
+    zoomOut: "−",
+    zoomIn: "+",
+    centerText: "По центру",
+    dragHint: "Перетащите текст мышью или пальцем",
+    posLabel: (x, y) => `X: ${Math.round(x)}% · Y: ${Math.round(y)}%`,
     fieldRecipient: "Кому (имя)",
     fieldGreeting: "Приветствие",
     fieldMessage: "Текст",
@@ -338,10 +353,17 @@ const I18N = {
     emptyFavTitle: "No favorite templates yet",
     emptyFavDesc: "Tap ♥ on any template card to keep your top picks here.",
     emptyFavCta: "Browse all templates",
-    editorLabel: "STUDIO EDITOR",
+    editorLabel: "LIVE PREVIEW PRO",
     editorTitle: "Customize Card",
     undo: "Undo",
     redo: "Redo",
+    previewDesktop: "Desktop",
+    previewMobile: "Mobile",
+    zoomOut: "−",
+    zoomIn: "+",
+    centerText: "Center",
+    dragHint: "Drag text with mouse or touch",
+    posLabel: (x, y) => `X: ${Math.round(x)}% · Y: ${Math.round(y)}%`,
     fieldRecipient: "To (name)",
     fieldGreeting: "Greeting",
     fieldMessage: "Message",
@@ -372,6 +394,10 @@ const I18N = {
     aboutDesc: "CARDLY is a dark luxury greeting studio with persistent favorites for both templates and custom cards.",
   },
 };
+
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
 
 function readStorageArray(key) {
   try {
@@ -437,6 +463,14 @@ function getCardBackground(card) {
   return card?.background ?? card?.customBackground ?? null;
 }
 
+function getCardPosition(card) {
+  const pos = card?.position ?? card?.textPosition;
+  return {
+    x: typeof pos?.x === "number" ? clamp(pos.x, 12, 88) : DEFAULT_POSITION.x,
+    y: typeof pos?.y === "number" ? clamp(pos.y, 24, 86) : DEFAULT_POSITION.y,
+  };
+}
+
 function readLegacyMyCards() {
   const primary = readStorageArray(STORAGE_KEYS.cards);
   if (primary.length > 0) return primary;
@@ -457,6 +491,7 @@ function readLegacyMyCards() {
 }
 
 function buildDesignSnapshot(source) {
+  const pos = getCardPosition(source);
   return {
     name: source.name ?? source.recipient ?? "",
     message: source.message ?? "",
@@ -466,6 +501,7 @@ function buildDesignSnapshot(source) {
     size: SIZES.includes(source.size) ? source.size : "md",
     alignment: ALIGNMENTS.includes(source.alignment) ? source.alignment : "left",
     background: source.background ?? null,
+    position: { x: pos.x, y: pos.y },
   };
 }
 
@@ -496,6 +532,7 @@ export default function App() {
       alignment: "left",
       palette: first.palette,
       background: null,
+      position: { ...DEFAULT_POSITION },
       tag: first.tag,
       symbol: first.symbol,
     };
@@ -506,8 +543,14 @@ export default function App() {
     future: [],
   }));
 
+  const [previewDevice, setPreviewDevice] = useState("desktop"); // "desktop" | "mobile"
+  const [zoom, setZoom] = useState(1);
+  const [isDragging, setIsDragging] = useState(false);
+
   const [toast, setToast] = useState("");
   const fileInputRef = useRef(null);
+  const previewCanvasRef = useRef(null);
+  const dragStartRef = useRef(null);
   const toastTimerRef = useRef(null);
 
   const t = I18N[lang];
@@ -578,7 +621,11 @@ export default function App() {
       if (h.past.length === 0) return h;
       const previousSnap = h.past[h.past.length - 1];
       const currentSnap = buildDesignSnapshot(draft);
-      setDraft((prev) => ({ ...prev, ...previousSnap }));
+      setDraft((prev) => ({
+        ...prev,
+        ...previousSnap,
+        position: { ...previousSnap.position },
+      }));
       return {
         past: h.past.slice(0, -1),
         future: [currentSnap, ...h.future],
@@ -591,7 +638,11 @@ export default function App() {
       if (h.future.length === 0) return h;
       const nextSnap = h.future[0];
       const currentSnap = buildDesignSnapshot(draft);
-      setDraft((prev) => ({ ...prev, ...nextSnap }));
+      setDraft((prev) => ({
+        ...prev,
+        ...nextSnap,
+        position: { ...nextSnap.position },
+      }));
       return {
         past: [...h.past, currentSnap],
         future: h.future.slice(1),
@@ -615,6 +666,52 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  const handleDragPointerDown = (e) => {
+    const box = previewCanvasRef.current;
+    if (!box) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const rect = box.getBoundingClientRect();
+    dragStartRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: draft.position.x,
+      originY: draft.position.y,
+      rectW: rect.width || 1,
+      rectH: rect.height || 1,
+      beforeDragSnap: buildDesignSnapshot(draft),
+    };
+    setIsDragging(true);
+  };
+
+  const handleDragPointerMove = (e) => {
+    const drag = dragStartRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dxPct = ((e.clientX - drag.startX) / drag.rectW) * 100;
+    const dyPct = ((e.clientY - drag.startY) / drag.rectH) * 100;
+    const nextX = clamp(drag.originX + dxPct, 12, 88);
+    const nextY = clamp(drag.originY + dyPct, 24, 86);
+    setDraft((prev) => ({ ...prev, position: { x: nextX, y: nextY } }));
+  };
+
+  const handleDragPointerUp = (e) => {
+    const drag = dragStartRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragStartRef.current = null;
+    setIsDragging(false);
+    const afterSnap = buildDesignSnapshot(draft);
+    if (JSON.stringify(drag.beforeDragSnap) !== JSON.stringify(afterSnap)) {
+      setHistory((h) => ({
+        past: [...h.past.slice(-49), drag.beforeDragSnap],
+        future: [],
+      }));
+    }
+  };
+
+  const handleCenterPosition = () => {
+    commitDraftChange({ position: { ...DEFAULT_POSITION } });
+  };
 
   const handleBackgroundUpload = (e) => {
     const file = e.target.files?.[0];
@@ -677,6 +774,7 @@ export default function App() {
       message: tpl.message[lang] || tpl.message.KZ,
       font: tpl.font,
       palette: tpl.palette,
+      position: { ...DEFAULT_POSITION },
       tag: tpl.tag,
       symbol: tpl.symbol,
     }));
@@ -701,6 +799,7 @@ export default function App() {
       alignment: draft.alignment,
       palette: draft.palette,
       background: draft.background || null,
+      position: { x: draft.position.x, y: draft.position.y },
       tag: draft.tag || existingCard?.tag || "CUSTOM",
       symbol: draft.symbol || existingCard?.symbol || "✦",
       updatedAt: new Date().toISOString(),
@@ -730,6 +829,7 @@ export default function App() {
       alignment: getCardAlignment(card),
       palette: getCardPalette(card),
       background: getCardBackground(card),
+      position: getCardPosition(card),
       tag: card?.tag || "CUSTOM",
       symbol: card?.symbol || "✦",
     };
@@ -816,7 +916,8 @@ export default function App() {
 
     const align = draft.alignment || "left";
     ctx.textAlign = align;
-    const textX = align === "center" ? canvas.width / 2 : align === "right" ? canvas.width - 110 : 110;
+    const anchorX = clamp((draft.position.x / 100) * canvas.width, 120, canvas.width - 120);
+    const anchorY = clamp((draft.position.y / 100) * canvas.height, 260, canvas.height - 260);
 
     const sizeMap = {
       sm: { title: 62, body: 32 },
@@ -825,13 +926,17 @@ export default function App() {
     };
     const sizes = sizeMap[draft.size] || sizeMap.md;
 
+    ctx.textAlign = "left";
     ctx.fillStyle = "#f5f3ff";
     ctx.font = "700 28px Inter, sans-serif";
-    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, textX, 145);
+    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110, 145);
+
+    ctx.textAlign = align;
+    let cursorY = anchorY;
 
     if (draft.name) {
-      ctx.font = "500 32px Inter, sans-serif";
-      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, textX, 295);
+      ctx.font = "500 30px Inter, sans-serif";
+      ctx.fillText(`${t.fieldRecipient}: ${draft.name}`, anchorX, cursorY - 120);
     }
 
     ctx.font =
@@ -840,29 +945,32 @@ export default function App() {
         : draft.font === "modern"
           ? `700 ${sizes.title}px Inter, sans-serif`
           : `${sizes.title}px Georgia, serif`;
-    ctx.fillText(draft.greeting || t.heroTitleTop, textX, 440);
+    ctx.fillText(draft.greeting || t.heroTitleTop, anchorX, cursorY);
 
     ctx.fillStyle = "rgba(245,243,255,0.92)";
     ctx.font = `400 ${sizes.body}px Inter, sans-serif`;
     const words = (draft.message || "").split(" ");
     let line = "";
-    let y = 555;
+    cursorY += sizes.title * 0.9;
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > 860) {
-        ctx.fillText(line, textX, y);
+      if (ctx.measureText(test).width > 820) {
+        ctx.fillText(line, anchorX, cursorY);
         line = word;
-        y += sizes.body * 1.45;
+        cursorY += sizes.body * 1.45;
       } else {
         line = test;
       }
     }
-    if (line) ctx.fillText(line, textX, y);
+    if (line) {
+      ctx.fillText(line, anchorX, cursorY);
+      cursorY += sizes.body * 1.45;
+    }
 
     if (draft.sender) {
       ctx.fillStyle = "#f5f3ff";
       ctx.font = "500 30px Inter, sans-serif";
-      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, textX, canvas.height - 140);
+      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, anchorX, cursorY + 18);
     }
 
     const link = document.createElement("a");
@@ -896,6 +1004,8 @@ export default function App() {
             f: draft.font,
             z: draft.size,
             a: draft.alignment,
+            x: Math.round(draft.position.x),
+            y: Math.round(draft.position.y),
           })
         )
       )
@@ -913,14 +1023,24 @@ export default function App() {
 
   const activeTemplate = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
 
-  const previewStyle = draft.background
-    ? {
-        backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${draft.background}")`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }
-    : undefined;
+  const previewStyle = {
+    transform: `scale(${zoom})`,
+    transformOrigin: "top center",
+    ...(draft.background
+      ? {
+          backgroundImage: `linear-gradient(180deg, rgba(9,10,18,0.42), rgba(9,10,18,0.78)), url("${draft.background}")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }
+      : {}),
+  };
+
+  const draggableTextStyle = {
+    left: `${draft.position.x}%`,
+    top: `${draft.position.y}%`,
+    transform: "translate(-50%, -50%)",
+  };
 
   return (
     <div className="app">
@@ -1302,22 +1422,85 @@ export default function App() {
             </div>
 
             <div className="editor-preview-wrap">
-              <div
-                style={previewStyle}
-                className={`template-art preview-card ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""}`}
-              >
-                <div className="art-top">
-                  <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
-                  <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
+              <div className="preview-toolbar">
+                <div className="chip-group">
+                  <button
+                    type="button"
+                    className={`chip ${previewDevice === "desktop" ? "active" : ""}`}
+                    onClick={() => setPreviewDevice("desktop")}
+                  >
+                    {t.previewDesktop}
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip ${previewDevice === "mobile" ? "active" : ""}`}
+                    onClick={() => setPreviewDevice("mobile")}
+                  >
+                    {t.previewMobile}
+                  </button>
                 </div>
-                {!draft.background && (
-                  <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
-                )}
-                <div className="art-content">
-                  <small>{draft.sender ? `${t.fieldSender}: ${draft.sender}` : "CARDLY STUDIO"}</small>
-                  <h3>{draft.greeting}</h3>
-                  <p>{draft.message}</p>
+
+                <div className="preview-zoom-group">
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={() => setZoom((z) => clamp(Number((z - 0.1).toFixed(2)), 0.75, 1.25))}
+                    title="Zoom Out"
+                  >
+                    {t.zoomOut}
+                  </button>
+                  <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={() => setZoom((z) => clamp(Number((z + 0.1).toFixed(2)), 0.75, 1.25))}
+                    title="Zoom In"
+                  >
+                    {t.zoomIn}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-btn small"
+                    onClick={handleCenterPosition}
+                  >
+                    {t.centerText}
+                  </button>
                 </div>
+              </div>
+
+              <div className="preview-stage">
+                <div
+                  ref={previewCanvasRef}
+                  style={previewStyle}
+                  className={`template-art preview-card device-${previewDevice} ${draft.palette} font-${draft.font} size-${draft.size} align-${draft.alignment} ${draft.background ? "has-custom-bg" : ""}`}
+                >
+                  <div className="art-top">
+                    <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
+                    <span>{draft.name ? `${t.fieldRecipient}: ${draft.name}` : "CARDLY"}</span>
+                  </div>
+
+                  {!draft.background && (
+                    <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
+                  )}
+
+                  <div
+                    style={draggableTextStyle}
+                    className={`art-content draggable-content ${isDragging ? "dragging" : ""}`}
+                    onPointerDown={handleDragPointerDown}
+                    onPointerMove={handleDragPointerMove}
+                    onPointerUp={handleDragPointerUp}
+                    onPointerCancel={handleDragPointerUp}
+                  >
+                    <small>{draft.sender ? `${t.fieldSender}: ${draft.sender}` : "CARDLY STUDIO"}</small>
+                    <h3>{draft.greeting}</h3>
+                    <p>{draft.message}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="preview-meta">
+                <span>{t.dragHint}</span>
+                <span>{t.posLabel(draft.position.x, draft.position.y)}</span>
               </div>
             </div>
           </div>
@@ -1366,6 +1549,7 @@ export default function App() {
                 const size = getCardSize(card);
                 const alignment = getCardAlignment(card);
                 const bg = getCardBackground(card);
+                const pos = getCardPosition(card);
 
                 const cardStyle = bg
                   ? {
@@ -1375,6 +1559,12 @@ export default function App() {
                       backgroundRepeat: "no-repeat",
                     }
                   : undefined;
+
+                const savedContentStyle = {
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                  transform: "translate(-50%, -50%)",
+                };
 
                 return (
                   <article
@@ -1402,7 +1592,7 @@ export default function App() {
 
                       {!bg && <div className="art-decoration">{card?.symbol || "✦"}</div>}
 
-                      <div className="art-content">
+                      <div style={savedContentStyle} className="art-content positioned-content">
                         <small>{recipient || sender || "CARDLY"}</small>
                         <h3>{greeting}</h3>
                         <p>{message}</p>
