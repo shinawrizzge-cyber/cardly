@@ -1,310 +1,739 @@
-import { useRef, useState } from "react";
-import html2canvas from "html2canvas";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 
-const cards = [
-  { id: 1, category: "Туған күн", emoji: "🎂", theme: "birthday", tag: "POPULAR" },
-  { id: 2, category: "Махаббат", emoji: "💜", theme: "love", tag: "SPECIAL" },
-  { id: 3, category: "Мереке", emoji: "✨", theme: "celebrate", tag: "NEW" },
-  { id: 4, category: "Достарға", emoji: "🌙", theme: "friends", tag: "" },
-  { id: 5, category: "Туған күн", emoji: "🌷", theme: "dream", tag: "" },
-  { id: 6, category: "Мереке", emoji: "⭐", theme: "vibes", tag: "" }
+const STORAGE_KEYS = {
+  cards: "cardly_saved_cards_v1",
+  favoriteTemplates: "cardly_favorite_templates_v1",
+  favoriteCards: "cardly_favorite_cards_v1",
+  lang: "cardly_lang_v1",
+};
+
+const TEMPLATES = [
+  {
+    id: "tpl-01",
+    number: "01",
+    category: "birthday",
+    tag: "BIRTHDAY",
+    symbol: "✦",
+    title: {
+      KZ: "Туған күн шуағы",
+      RU: "Сияние дня рождения",
+      EN: "Birthday Glow",
+    },
+    subtitle: {
+      KZ: "Жылы тілектер мен неон кеш",
+      RU: "Тёплые слова и неоновый вечер",
+      EN: "Warm wishes & neon evening",
+    },
+    greeting: {
+      KZ: "Туған күніңмен!",
+      RU: "С днём рождения!",
+      EN: "Happy Birthday!",
+    },
+    message: {
+      KZ: "Әр күнің жаңа шабыт пен қуанышқа толсын.",
+      RU: "Пусть каждый день приносит вдохновение и радость.",
+      EN: "May every day bring fresh inspiration and joy.",
+    },
+    font: "editorial",
+    palette: "birthday",
+  },
+  {
+    id: "tpl-02",
+    number: "02",
+    category: "love",
+    tag: "LOVE",
+    symbol: "♡",
+    title: {
+      KZ: "Жүрек үні",
+      RU: "Голос сердца",
+      EN: "Heart Note",
+    },
+    subtitle: {
+      KZ: "Нәзік сезімдерге арналған",
+      RU: "Для самых нежных чувств",
+      EN: "Crafted for tender feelings",
+    },
+    greeting: {
+      KZ: "Сені жақсы көремін",
+      RU: "Я тебя люблю",
+      EN: "Always With You",
+    },
+    message: {
+      KZ: "Бірге өткен әр сәт — ең қымбат естелік.",
+      RU: "Каждый миг рядом — самое ценное воспоминание.",
+      EN: "Every moment together is a lasting treasure.",
+    },
+    font: "script",
+    palette: "love",
+  },
+  {
+    id: "tpl-03",
+    number: "03",
+    category: "celebrate",
+    tag: "CELEBRATE",
+    symbol: "◈",
+    title: {
+      KZ: "Үлкен жеңіс",
+      RU: "Большой триумф",
+      EN: "Grand Milestone",
+    },
+    subtitle: {
+      KZ: "Жетістік пен жаңа белес",
+      RU: "Успех и новый рубеж",
+      EN: "Achievement & new horizon",
+    },
+    greeting: {
+      KZ: "Құттықтаймын!",
+      RU: "Поздравляю!",
+      EN: "Cheers to You!",
+    },
+    message: {
+      KZ: "Еңбегіңнің жемісі еселеніп қайтсын.",
+      RU: "Пусть усилия возвращаются сторицей.",
+      EN: "Here is to everything you have built.",
+    },
+    font: "modern",
+    palette: "celebrate",
+  },
+  {
+    id: "tpl-04",
+    number: "04",
+    category: "friends",
+    tag: "FRIENDS",
+    symbol: "✺",
+    title: {
+      KZ: "Адал орта",
+      RU: "Свой круг",
+      EN: "Inner Circle",
+    },
+    subtitle: {
+      KZ: "Достық пен шынайы күлкі",
+      RU: "Дружба и искренний смех",
+      EN: "Friendship & honest laughs",
+    },
+    greeting: {
+      KZ: "Рақмет, досым",
+      RU: "Спасибо, друг",
+      EN: "Grateful for You",
+    },
+    message: {
+      KZ: "Қиын сәтте де, қуанышта да қасымда болғаның үшін.",
+      RU: "За поддержку в трудные дни и яркие встречи.",
+      EN: "For showing up through every season.",
+    },
+    font: "editorial",
+    palette: "friends",
+  },
+  {
+    id: "tpl-05",
+    number: "05",
+    category: "dream",
+    tag: "DREAM",
+    symbol: "☾",
+    title: {
+      KZ: "Түнгі арман",
+      RU: "Ночная мечта",
+      EN: "Velvet Dream",
+    },
+    subtitle: {
+      KZ: "Тыныштық пен батыл жоспар",
+      RU: "Тишина и смелые планы",
+      EN: "Calm focus & bold plans",
+    },
+    greeting: {
+      KZ: "Алға ұмтыл",
+      RU: "К новым высотам",
+      EN: "Dream Loudly",
+    },
+    message: {
+      KZ: "Ең батыл армандарың орындалатын уақыт келді.",
+      RU: "Пришло время для самых смелых идей.",
+      EN: "Your boldest chapter is ready to begin.",
+    },
+    font: "script",
+    palette: "dream",
+  },
+  {
+    id: "tpl-06",
+    number: "06",
+    category: "vibes",
+    tag: "VIBES",
+    symbol: "✳",
+    title: {
+      KZ: "Dark Luxury",
+      RU: "Dark Luxury",
+      EN: "Dark Luxury",
+    },
+    subtitle: {
+      KZ: "Минимализм және күлгін сәуле",
+      RU: "Минимализм и фиолетовый свет",
+      EN: "Minimalism & violet glow",
+    },
+    greeting: {
+      KZ: "Ерекше сәт",
+      RU: "Особый момент",
+      EN: "Rare Moment",
+    },
+    message: {
+      KZ: "Кейде бір ауыз жылы сөз бүкіл күннің реңін өзгертеді.",
+      RU: "Иногда одно тёплое слово меняет весь день.",
+      EN: "One thoughtful note can shift the whole day.",
+    },
+    font: "modern",
+    palette: "vibes",
+  },
 ];
 
-const translations = {
+const PALETTES = ["birthday", "love", "celebrate", "friends", "dream", "vibes"];
+const FONTS = ["editorial", "script", "modern"];
+
+const I18N = {
   KZ: {
-    gallery: "Галерея", about: "Платформа туралы", create: "Ашықхат жасау",
-    heroLabel: "СЕНІҢ ЖЕКЕ ҚҰТТЫҚТАУ СТУДИЯҢ", heroTitle: "Әр сәтті",
-    heroAccent: "ерекше ет.", heroText: "Әрбір ерекше сәтке арналған цифрлық ашықхаттар. Өз сезіміңді дизайн арқылы жеткіз.",
-    discover: "Толығырақ", collection: "ЖИНАҚ", find: "Өз сезіміңді таңда.",
-    choose: "Өзіңе сай ашықхатты таңда.", all: "Барлығы", birthday: "Туған күн",
-    love: "Махаббат", celebrate: "Мереке", friends: "Достарға",
-    designs: "ДИЗАЙН", templates: "ШЫҒАРМАШЫЛ ДИЗАЙНДАР",
-    languages: "ТІЛ", creativity: "СЕНІҢ ШЫҒАРМАШЫЛЫҒЫҢ",
-    aboutTitle: "Жай ғана ашықхат емес.", aboutSubtitle: "Кішкентай эмоция.",
-    aboutText: "CARDLY — жақын адамдарға ерекше көңіл бөлудің жаңа тәсілі.",
-    download: "PNG жүктеу", share: "Бөлісу", close: "Жабу",
-    edit: "Ашықхатты өңдеу", editorTitle: "Өз сәтіңді жаса.",
-    editorText: "Өз ашықхатыңды жеке талғамыңа сай жаса.",
-    recipient: "АЛУШЫНЫҢ АТЫ", message: "ҚҰТТЫҚТАУ МӘТІНІ", sender: "КІМНЕН?",
-    recipientPlaceholder: "Алушының аты", messagePlaceholder: "Өз тілегіңді жаз...",
-    senderPlaceholder: "Сенің атың", dear: "Қымбатты досым",
-    regards: "Ізгі тілекпен", for: "АРНАЛҒАН",
-    madeFor: "СЕНІҢ ЕРЕКШЕ СӘТІҢ ҮШІН", designed: "СҮЙІСПЕНШІЛІКПЕН ЖАСАЛҒАН",
-    footer: "ЕРЕКШЕ СӘТТЕР ҮШІН ЖАСАЛҒАН",
-    errorDownload: "Ашықхатты жүктеу мүмкін болмады.",
-    errorShare: "Бөлісу мүмкін болмады.", copied: "Құттықтау мәтіні көшірілді!",
-    errorCopy: "Мәтінді көшіру мүмкін болмады.",
-    designOptions: "ДИЗАЙН БАПТАУЛАРЫ", colorLabel: "Түс палитрасы", fontLabel: "Қаріп", sizeLabel: "Мәтін өлшемі", alignLabel: "Мәтінді туралау",
-    alignLeft: "Сол жақ", alignCenter: "Орта", alignRight: "Оң жақ",
-    paletteViolet: "Күлгін", paletteRose: "Қызғылт", paletteOcean: "Мұхит", paletteForest: "Орман", paletteGold: "Алтын", paletteMono: "Монохром",
-    titles: ["Birthday Magic", "For Someone Special", "Congratulations", "Best Friends", "Dream Big", "Good Vibes"],
-    messages: [
-      "Бүгінгі күнің ерекше болсын!", "Сенің барың — үлкен бақыт.",
-      "Жаңа жетістіктер мен биік белестер!", "Достығымыз әрдайым жалғаса берсін!",
-      "Барлық армандарың орындалсын!", "Әр күнің қуанышқа толы болсын!"
-    ]
+    navGallery: "Галерея",
+    navAbout: "Платформа туралы",
+    navMyCards: "Менің карталарым",
+    createCta: "Ашықхат жасау",
+    heroBadge: "СЕНІҢ ЖЕКЕ ҚҰТТЫҚТАУ СТУДИЯҢ",
+    heroTitleTop: "Әр сәтті",
+    heroTitleGradient: "ерекше ет.",
+    heroDesc: "Әрбір ерекше сәтке арналған цифрлық ашықхаттар. Өз сезіміңді дизайн арқылы жеткіз.",
+    learnMore: "Толығырақ",
+    statTemplates: "ШАБЛОНДАР",
+    statLangs: "ТІЛДЕР",
+    statInfinite: "ШЕКСІЗДІК",
+    floatingCaption: "СЕНІҢ СӘТІҢ. СЕНІҢ ДИЗАЙНЫҢ.",
+    galleryLabel: "КОЛЛЕКЦИЯ",
+    galleryTitle: "Дайын",
+    galleryTitleAccent: "шаблондар",
+    gallerySub: "Кез келген шаблонды таңдап, мәтіні мен стилін өзгертіңіз.",
+    filterAll: "Барлығы",
+    filterFavorites: "Таңдаулылар ♥",
+    resultsCount: (n) => `${n} шаблон`,
+    favAdd: "Таңдаулыларға қосу",
+    favRemove: "Таңдаулылардан алу",
+    useTemplate: "Өңдеу",
+    emptyFavTitle: "Таңдаулы шаблондар әлі жоқ",
+    emptyFavDesc: "Кез келген шаблонның бұрышындағы ♥ батырмасын басып, осында сақтаңыз.",
+    emptyFavCta: "Барлық шаблондарды көру",
+    editorLabel: "СТУДИЯ РЕДАКТОРЫ",
+    editorTitle: "Ашықхатты баптау",
+    fieldRecipient: "Кімге",
+    fieldGreeting: "Құттықтау",
+    fieldMessage: "Мәтін",
+    fieldSender: "Кімнен",
+    fieldFont: "Қаріп",
+    fieldPalette: "Түс палитрасы",
+    saveCard: "Картаны сақтау",
+    downloadPng: "PNG жүктеу",
+    shareCard: "Бөлісу",
+    copiedToast: "Сілтеме алмасу буферіне көшірілді",
+    savedToast: "Ашықхат «Менің карталарым» бөліміне сақталды",
+    downloadedToast: "PNG файл жүктелді",
+    myCardsLabel: "ЖЕКЕ МҰРАҒАТ",
+    myCardsTitle: "Менің карталарым",
+    myCardsFilterAll: "Барлығы",
+    myCardsFilterFav: "Таңдаулылар ♥",
+    myCardsEmpty: "Әзірге сақталған ашықхаттар жоқ. Редакторда жасап, сақтаңыз.",
+    myCardsFavEmpty: "Таңдаулы сақталған ашықхаттар табылмады.",
+    openInEditor: "Ашу",
+    deleteCard: "Өшіру",
+    aboutTitle: "Платформа туралы",
+    aboutDesc: "CARDLY — қара сәнді эстетикадағы цифрлық құттықтау студиясы. Шаблондар мен жеке карталарды сақтап, бөлісе аласыз.",
   },
   RU: {
-    gallery: "Галерея", about: "О платформе", create: "Создать открытку",
-    heroLabel: "ТВОЯ ЛИЧНАЯ СТУДИЯ ПОЗДРАВЛЕНИЙ", heroTitle: "Сделай каждый",
-    heroAccent: "момент особенным.", heroText: "Цифровые открытки для особенных моментов. Передай свои чувства через дизайн.",
-    discover: "Подробнее", collection: "КОЛЛЕКЦИЯ", find: "Выбери своё настроение.",
-    choose: "Выбери открытку по душе.", all: "Все", birthday: "День рождения",
-    love: "Любовь", celebrate: "Праздник", friends: "Друзьям",
-    designs: "ДИЗАЙНОВ", templates: "КРЕАТИВНЫЕ ШАБЛОНЫ",
-    languages: "ЯЗЫКА", creativity: "ТВОЁ ТВОРЧЕСТВО",
-    aboutTitle: "Это больше, чем открытка.", aboutSubtitle: "Маленькая эмоция.",
-    aboutText: "CARDLY — новый способ проявить внимание к близким людям.",
-    download: "Скачать PNG", share: "Поделиться", close: "Закрыть",
-    edit: "Редактировать открытку", editorTitle: "Создай свой момент.",
-    editorText: "Создай открытку в своём уникальном стиле.",
-    recipient: "ИМЯ ПОЛУЧАТЕЛЯ", message: "ТЕКСТ ПОЗДРАВЛЕНИЯ", sender: "ОТ КОГО?",
-    recipientPlaceholder: "Имя получателя", messagePlaceholder: "Напиши своё пожелание...",
-    senderPlaceholder: "Твоё имя", dear: "Дорогой друг",
-    regards: "С наилучшими пожеланиями", for: "ПОСВЯЩАЕТСЯ",
-    madeFor: "ДЛЯ ТВОЕГО ОСОБЕННОГО МОМЕНТА", designed: "СОЗДАНО С ЛЮБОВЬЮ",
-    footer: "СОЗДАНО ДЛЯ ОСОБЕННЫХ МОМЕНТОВ",
-    errorDownload: "Не удалось скачать открытку.",
-    errorShare: "Не удалось поделиться.", copied: "Текст поздравления скопирован!",
-    errorCopy: "Не удалось скопировать текст.",
-    designOptions: "НАСТРОЙКИ ДИЗАЙНА", colorLabel: "Цветовая палитра", fontLabel: "Шрифт", sizeLabel: "Размер текста", alignLabel: "Выравнивание текста",
-    alignLeft: "Слева", alignCenter: "По центру", alignRight: "Справа",
-    paletteViolet: "Фиолетовый", paletteRose: "Розовый", paletteOcean: "Океан", paletteForest: "Лес", paletteGold: "Золото", paletteMono: "Монохром",
-    titles: ["Волшебный день рождения", "Для особенного человека", "Поздравляем", "Лучшие друзья", "Мечтай смело", "Позитив"],
-    messages: [
-      "Пусть твой день будет особенным!", "Ты — настоящее счастье.",
-      "Новых достижений и больших высот!", "Пусть наша дружба длится вечно!",
-      "Пусть все мечты сбываются!", "Пусть каждый день будет наполнен радостью!"
-    ]
+    navGallery: "Галерея",
+    navAbout: "О платформе",
+    navMyCards: "Мои открытки",
+    createCta: "Создать открытку",
+    heroBadge: "ТВОЯ СТУДИЯ ПОЗДРАВЛЕНИЙ",
+    heroTitleTop: "Сделай момент",
+    heroTitleGradient: "особенным.",
+    heroDesc: "Цифровые открытки для важных событий. Передайте эмоции через дизайн.",
+    learnMore: "Подробнее",
+    statTemplates: "ШАБЛОНОВ",
+    statLangs: "ЯЗЫКА",
+    statInfinite: "БЕЗ ГРАНИЦ",
+    floatingCaption: "ТВОЙ МОМЕНТ. ТВОЙ ДИЗАЙН.",
+    galleryLabel: "КОЛЛЕКЦИЯ",
+    galleryTitle: "Готовые",
+    galleryTitleAccent: "шаблоны",
+    gallerySub: "Выберите шаблон и настройте текст, шрифт и палитру.",
+    filterAll: "Все",
+    filterFavorites: "Избранное ♥",
+    resultsCount: (n) => `${n} шаблонов`,
+    favAdd: "Добавить в избранное",
+    favRemove: "Убрать из избранного",
+    useTemplate: "Редактировать",
+    emptyFavTitle: "Избранных шаблонов пока нет",
+    emptyFavDesc: "Нажмите ♥ в углу любого шаблона, чтобы сохранить его здесь.",
+    emptyFavCta: "Показать все шаблоны",
+    editorLabel: "РЕДАКТОР СТУДИИ",
+    editorTitle: "Настройка открытки",
+    fieldRecipient: "Кому",
+    fieldGreeting: "Приветствие",
+    fieldMessage: "Текст",
+    fieldSender: "От кого",
+    fieldFont: "Шрифт",
+    fieldPalette: "Палитра",
+    saveCard: "Сохранить открытку",
+    downloadPng: "Скачать PNG",
+    shareCard: "Поделиться",
+    copiedToast: "Ссылка скопирована в буфер обмена",
+    savedToast: "Открытка сохранена в «Мои открытки»",
+    downloadedToast: "PNG-файл скачан",
+    myCardsLabel: "ЛИЧНЫЙ АРХИВ",
+    myCardsTitle: "Мои открытки",
+    myCardsFilterAll: "Все",
+    myCardsFilterFav: "Избранное ♥",
+    myCardsEmpty: "Сохранённых открыток пока нет. Создайте первую в редакторе.",
+    myCardsFavEmpty: "Нет сохранённых открыток в избранном.",
+    openInEditor: "Открыть",
+    deleteCard: "Удалить",
+    aboutTitle: "О платформе",
+    aboutDesc: "CARDLY — студия цифровых открыток в эстетике dark luxury с сохранением шаблонов и личных карточек.",
   },
   EN: {
-    gallery: "Gallery", about: "About platform", create: "Create a card",
-    heroLabel: "YOUR PERSONAL GREETING STUDIO", heroTitle: "Make every",
-    heroAccent: "moment personal.", heroText: "Digital greeting cards for every special moment. Express your feelings through design.",
-    discover: "Discover more", collection: "THE COLLECTION", find: "Find your feeling.",
-    choose: "Choose a card that fits your mood.", all: "All", birthday: "Birthday",
-    love: "Love", celebrate: "Celebration", friends: "For friends",
-    designs: "DESIGNS", templates: "CREATIVE TEMPLATES",
-    languages: "LANGUAGES", creativity: "YOUR CREATIVITY",
-    aboutTitle: "Not just a card.", aboutSubtitle: "A little emotion.",
-    aboutText: "CARDLY is a new way to show appreciation to the people you care about.",
-    download: "Download PNG", share: "Share", close: "Close",
-    edit: "Edit greeting card", editorTitle: "Create your moment.",
-    editorText: "Design your own card in your personal style.",
-    recipient: "RECIPIENT NAME", message: "GREETING MESSAGE", sender: "FROM WHOM?",
-    recipientPlaceholder: "Recipient name", messagePlaceholder: "Write your wishes...",
-    senderPlaceholder: "Your name", dear: "Dear friend",
-    regards: "With best wishes", for: "THIS ONE IS FOR",
-    madeFor: "MADE FOR YOUR MOMENT", designed: "MADE WITH LOVE",
-    footer: "CREATED TO MAKE MOMENTS SPECIAL",
-    errorDownload: "Could not download the card.",
-    errorShare: "Could not share the card.", copied: "Greeting text copied!",
-    errorCopy: "Could not copy the text.",
-    designOptions: "DESIGN SETTINGS", colorLabel: "Color palette", fontLabel: "Font", sizeLabel: "Text size", alignLabel: "Text alignment",
-    alignLeft: "Left", alignCenter: "Center", alignRight: "Right",
-    paletteViolet: "Violet", paletteRose: "Rose", paletteOcean: "Ocean", paletteForest: "Forest", paletteGold: "Gold", paletteMono: "Monochrome",
-    titles: ["Birthday Magic", "For Someone Special", "Congratulations", "Best Friends", "Dream Big", "Good Vibes"],
-    messages: [
-      "Hope your day is truly special!", "Having you in my life is a gift.",
-      "Wishing you new achievements and great success!", "May our friendship last forever!",
-      "May all your dreams come true!", "May every day be filled with joy!"
-    ]
-  }
+    navGallery: "Gallery",
+    navAbout: "About",
+    navMyCards: "My Cards",
+    createCta: "Create Card",
+    heroBadge: "YOUR PERSONAL GREETING STUDIO",
+    heroTitleTop: "Make every",
+    heroTitleGradient: "moment rare.",
+    heroDesc: "Digital greeting cards crafted for meaningful occasions. Express feelings through design.",
+    learnMore: "Learn more",
+    statTemplates: "TEMPLATES",
+    statLangs: "LANGUAGES",
+    statInfinite: "ENDLESS",
+    floatingCaption: "YOUR MOMENT. YOUR DESIGN.",
+    galleryLabel: "COLLECTION",
+    galleryTitle: "Curated",
+    galleryTitleAccent: "templates",
+    gallerySub: "Pick any template and customize its copy, typography, and glow.",
+    filterAll: "All",
+    filterFavorites: "Favorites ♥",
+    resultsCount: (n) => `${n} templates`,
+    favAdd: "Add to favorites",
+    favRemove: "Remove from favorites",
+    useTemplate: "Customize",
+    emptyFavTitle: "No favorite templates yet",
+    emptyFavDesc: "Tap ♥ on any template card to keep your top picks here.",
+    emptyFavCta: "Browse all templates",
+    editorLabel: "STUDIO EDITOR",
+    editorTitle: "Customize Card",
+    fieldRecipient: "To",
+    fieldGreeting: "Greeting",
+    fieldMessage: "Message",
+    fieldSender: "From",
+    fieldFont: "Font",
+    fieldPalette: "Palette",
+    saveCard: "Save Card",
+    downloadPng: "Download PNG",
+    shareCard: "Share",
+    copiedToast: "Share link copied to clipboard",
+    savedToast: "Card saved to My Cards",
+    downloadedToast: "PNG downloaded",
+    myCardsLabel: "PERSONAL ARCHIVE",
+    myCardsTitle: "My Cards",
+    myCardsFilterAll: "All",
+    myCardsFilterFav: "Favorites ♥",
+    myCardsEmpty: "No saved cards yet. Create one in the studio above.",
+    myCardsFavEmpty: "No saved cards in favorites yet.",
+    openInEditor: "Open",
+    deleteCard: "Delete",
+    aboutTitle: "About Platform",
+    aboutDesc: "CARDLY is a dark luxury greeting studio with persistent favorites for both templates and custom cards.",
+  },
 };
 
-const palettes = {
-  violet: { background: "linear-gradient(145deg, #48265e, #17152c)", color: "#efd5ff" },
-  rose: { background: "linear-gradient(145deg, #71334f, #2b172c)", color: "#ffe0ed" },
-  ocean: { background: "linear-gradient(145deg, #244d78, #121e38)", color: "#dceeff" },
-  forest: { background: "linear-gradient(145deg, #286052, #142d2c)", color: "#d8fff0" },
-  gold: { background: "linear-gradient(145deg, #75603a, #30251b)", color: "#fff0c9" },
-  mono: { background: "linear-gradient(145deg, #454550, #17171d)", color: "#f1f1f5" }
-};
-
-function App() {
-  const previewRef = useRef(null);
-  const [category, setCategory] = useState("Барлығы");
-  const [selected, setSelected] = useState(null);
-  const [name, setName] = useState("Қымбатты досым");
-  const [message, setMessage] = useState("");
-  const [sender, setSender] = useState("Ізгі тілекпен");
-  const [language, setLanguage] = useState("KZ");
-  const [myCards, setMyCards] = useState(() => {
+function readStorageArray(key) {
   try {
-    return JSON.parse(localStorage.getItem("cardly-my-cards")) || [];
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
-});
-
-const [showMyCards, setShowMyCards] = useState(false);
-  const [palette, setPalette] = useState("violet");
-  const [fontStyle, setFontStyle] = useState("Georgia, serif");
-  const [textSize, setTextSize] = useState(13);
-  const [textAlign, setTextAlign] = useState("center");
-  const t = translations[language];
-
-  const categoryLabels = {
-    "Барлығы": t.all,
-    "Туған күн": t.birthday,
-    "Махаббат": t.love,
-    "Мереке": t.celebrate,
-    "Достарға": t.friends
-  };
-
-  const filteredCards = category === "Барлығы"
-    ? cards
-    : cards.filter(card => card.category === category);
-
-  function openEditor(card) {
-    setSelected(card);
-    setMessage(t.messages[card.id - 1]);
-    setName(t.dear);
-    setSender(t.regards);
-    setPalette("violet");
-    setFontStyle("Georgia, serif");
-    setTextSize(13);
-    setTextAlign("center");
-  }
-
-  async function downloadCard() {
-    if (!previewRef.current) return;
-    try {
-      const canvas = await html2canvas(previewRef.current, {
-        scale: 2,
-        backgroundColor: null
-      });
-      const link = document.createElement("a");
-      link.download = "CARDLY-card.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (error) {
-      console.error(error);
-      alert(t.errorDownload);
-    }
-  }
-
-  async function shareCard() {
-    const text = `${name}\n\n${message}\n\n${sender}\n\nCARDLY`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "CARDLY Greeting Card", text });
-      } catch (error) {
-        if (error.name !== "AbortError") alert(t.errorShare);
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(text);
-        alert(t.copied);
-      } catch {
-        alert(t.errorCopy);
-      }
-    }
-  }
-function saveCard() {
-  if (!selected) return;
-
-  const newCard = {
-    id: Date.now(),
-    templateId: selected.id,
-    theme: selected.theme,
-    emoji: selected.emoji,
-    name,
-    message,
-    sender,
-    favorite: false
-  };
-
-  const updatedCards = [newCard, ...myCards];
-
-  setMyCards(updatedCards);
-  localStorage.setItem("cardly-my-cards", JSON.stringify(updatedCards));
-
-  alert("Картаң сақталды!");
 }
+
+function readStorageLang() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.lang);
+    return saved && I18N[saved] ? saved : "KZ";
+  } catch {
+    return "KZ";
+  }
+}
+
+function buildInitialCards() {
+  const existing = readStorageArray(STORAGE_KEYS.cards);
+  if (existing.length > 0) return existing;
+
+  // Backward-compatibility check for any earlier CARDLY keys without overwriting existing data
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k !== STORAGE_KEYS.cards && k.toLowerCase().includes("cardly") && k.toLowerCase().includes("card")) {
+        const parsed = JSON.parse(localStorage.getItem(k) || "null");
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    }
+  } catch {
+    // ignore storage scan issues
+  }
+  return [];
+}
+
+export default function App() {
+  const [lang, setLang] = useState(readStorageLang);
+  const [galleryFilter, setGalleryFilter] = useState("all"); // "all" | "favorites"
+  const [myCardsFilter, setMyCardsFilter] = useState("all"); // "all" | "favorites"
+
+  const [favoriteTemplateIds, setFavoriteTemplateIds] = useState(() =>
+    readStorageArray(STORAGE_KEYS.favoriteTemplates)
+  );
+  const [favoriteCardIds, setFavoriteCardIds] = useState(() =>
+    readStorageArray(STORAGE_KEYS.favoriteCards)
+  );
+  const [savedCards, setSavedCards] = useState(buildInitialCards);
+
+  const [activeTemplateId, setActiveTemplateId] = useState(TEMPLATES[0].id);
+  const [draft, setDraft] = useState(() => {
+    const first = TEMPLATES[0];
+    return {
+      id: null,
+      recipient: "",
+      greeting: first.greeting.KZ,
+      message: first.message.KZ,
+      sender: "",
+      font: first.font,
+      palette: first.palette,
+      tag: first.tag,
+      symbol: first.symbol,
+    };
+  });
+
+  const [toast, setToast] = useState("");
+  const previewRef = useRef(null);
+
+  const t = I18N[lang];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.lang, lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.favoriteTemplates, JSON.stringify(favoriteTemplateIds));
+    } catch {
+      // ignore
+    }
+  }, [favoriteTemplateIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.favoriteCards, JSON.stringify(favoriteCardIds));
+    } catch {
+      // ignore
+    }
+  }, [favoriteCardIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.cards, JSON.stringify(savedCards));
+    } catch {
+      // ignore
+    }
+  }, [savedCards]);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    window.clearTimeout(showToast._timer);
+    showToast._timer = window.setTimeout(() => setToast(""), 2600);
+  };
+
+  const toggleTemplateFavorite = (templateId, e) => {
+    if (e) e.stopPropagation();
+    setFavoriteTemplateIds((prev) =>
+      prev.includes(templateId) ? prev.filter((id) => id !== templateId) : [...prev, templateId]
+    );
+  };
+
+  const toggleCardFavorite = (cardId, e) => {
+    if (e) e.stopPropagation();
+    setFavoriteCardIds((prev) =>
+      prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+    );
+  };
+
+  const visibleTemplates = useMemo(() => {
+    if (galleryFilter === "favorites") {
+      return TEMPLATES.filter((tpl) => favoriteTemplateIds.includes(tpl.id));
+    }
+    return TEMPLATES;
+  }, [galleryFilter, favoriteTemplateIds]);
+
+  const visibleSavedCards = useMemo(() => {
+    if (myCardsFilter === "favorites") {
+      return savedCards.filter((card) => favoriteCardIds.includes(card.id));
+    }
+    return savedCards;
+  }, [myCardsFilter, savedCards, favoriteCardIds]);
+
+  const applyTemplateToEditor = (tpl) => {
+    setActiveTemplateId(tpl.id);
+    setDraft((prev) => ({
+      ...prev,
+      id: null,
+      greeting: tpl.greeting[lang] || tpl.greeting.KZ,
+      message: tpl.message[lang] || tpl.message.KZ,
+      font: tpl.font,
+      palette: tpl.palette,
+      tag: tpl.tag,
+      symbol: tpl.symbol,
+    }));
+    document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSaveCard = () => {
+    const cardId = draft.id || `card-${Date.now()}`;
+    const record = {
+      id: cardId,
+      recipient: draft.recipient.trim(),
+      greeting: draft.greeting.trim() || t.heroTitleTop,
+      message: draft.message.trim() || t.heroDesc,
+      sender: draft.sender.trim(),
+      font: draft.font,
+      palette: draft.palette,
+      tag: draft.tag || "CUSTOM",
+      symbol: draft.symbol || "✦",
+      updatedAt: new Date().toISOString(),
+    };
+
+    setSavedCards((prev) => {
+      const idx = prev.findIndex((item) => item.id === cardId);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = record;
+        return next;
+      }
+      return [record, ...prev];
+    });
+    setDraft((prev) => ({ ...prev, id: cardId }));
+    showToast(t.savedToast);
+  };
+
+  const handleOpenSavedCard = (card) => {
+    setDraft({
+      id: card.id,
+      recipient: card.recipient || "",
+      greeting: card.greeting || "",
+      message: card.message || "",
+      sender: card.sender || "",
+      font: card.font || "editorial",
+      palette: card.palette || "birthday",
+      tag: card.tag || "CUSTOM",
+      symbol: card.symbol || "✦",
+    });
+    document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleDeleteSavedCard = (cardId) => {
+    setSavedCards((prev) => prev.filter((item) => item.id !== cardId));
+    setFavoriteCardIds((prev) => prev.filter((id) => id !== cardId));
+    if (draft.id === cardId) {
+      setDraft((prev) => ({ ...prev, id: null }));
+    }
+  };
+
+  const handleDownloadPng = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const paletteGradients = {
+      birthday: ["#48265e", "#17152c"],
+      love: ["#542442", "#211328"],
+      celebrate: ["#273e71", "#151a37"],
+      friends: ["#24544e", "#132c30"],
+      dream: ["#644c39", "#2b2029"],
+      vibes: ["#383b73", "#19172f"],
+    };
+    const [c1, c2] = paletteGradients[draft.palette] || paletteGradients.birthday;
+
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, c1);
+    grad.addColorStop(1, c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "rgba(167, 122, 255, 0.22)";
+    ctx.beginPath();
+    ctx.arc(880, 260, 280, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
+
+    ctx.fillStyle = "#f5f3ff";
+    ctx.font = "700 28px Inter, sans-serif";
+    ctx.fillText(`CARDLY · ${draft.tag || "STUDIO"}`, 110, 145);
+
+    ctx.font = draft.font === "script" ? "italic 76px Georgia, serif" : "76px Georgia, serif";
+    ctx.fillText(draft.greeting || t.heroTitleTop, 110, 440);
+
+    ctx.fillStyle = "rgba(245,243,255,0.88)";
+    ctx.font = "400 38px Inter, sans-serif";
+    const words = (draft.message || "").split(" ");
+    let line = "";
+    let y = 550;
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > 860) {
+        ctx.fillText(line, 110, y);
+        line = word;
+        y += 56;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, 110, y);
+
+    if (draft.recipient) {
+      ctx.font = "500 30px Inter, sans-serif";
+      ctx.fillText(`${t.fieldRecipient}: ${draft.recipient}`, 110, 310);
+    }
+    if (draft.sender) {
+      ctx.font = "500 30px Inter, sans-serif";
+      ctx.fillText(`${t.fieldSender}: ${draft.sender}`, 110, canvas.height - 140);
+    }
+
+    const link = document.createElement("a");
+    link.download = `cardly-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast(t.downloadedToast);
+  };
+
+  const handleShareCard = async () => {
+    const payload = btoa(
+      unescape(
+        encodeURIComponent(
+          JSON.stringify({
+            g: draft.greeting,
+            m: draft.message,
+            r: draft.recipient,
+            s: draft.sender,
+            p: draft.palette,
+            f: draft.font,
+          })
+        )
+      )
+    );
+    const shareUrl = `${window.location.origin}${window.location.pathname}#card=${payload}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+      showToast(t.copiedToast);
+    } catch {
+      showToast(shareUrl);
+    }
+  };
+
+  const activeTemplate = TEMPLATES.find((item) => item.id === activeTemplateId) || TEMPLATES[0];
+
   return (
     <div className="app">
-      <div className="ambient ambient-one"></div>
-      <div className="ambient ambient-two"></div>
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
 
-      <nav className="navbar">
-        <a href="#" className="logo">
-          <span className="logo-icon">✳</span> CARDLY<span className="logo-dot">.</span>
+      <header className="navbar">
+        <a href="#top" className="logo">
+          <span className="logo-icon">✳</span>
+          <span>CARDLY</span>
+          <span className="logo-dot">.</span>
         </a>
 
-        <div className="nav-links">
-  <a href="#gallery">{t.gallery}</a>
-  <a href="#my-cards">
-    {language === "KZ" ? "Менің карталарым" :
-     language === "RU" ? "Мои открытки" : "My Cards"}
-    <span className="my-cards-count">{myCards.length}</span>
-  </a>
-  <a href="#about">{t.about}</a>
-</div>
+        <nav className="nav-links">
+          <a href="#gallery">{t.navGallery}</a>
+          <a href="#my-cards">{t.navMyCards}</a>
+          <a href="#about">{t.navAbout}</a>
+        </nav>
 
         <div className="nav-actions">
-          <select value={language} onChange={e => setLanguage(e.target.value)}>
+          <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
             <option value="KZ">KZ</option>
             <option value="RU">RU</option>
             <option value="EN">EN</option>
           </select>
-          <a href="#gallery" className="nav-create">{t.create} <span>↗</span></a>
+          <a href="#editor" className="nav-create">
+            {t.createCta} <span>↗</span>
+          </a>
         </div>
-      </nav>
+      </header>
 
-      <main>
+      <main id="top">
         <section className="hero">
           <div className="hero-content">
             <div className="hero-label">
-              <span className="live-dot"></span>
-              {t.heroLabel}
+              <span className="live-dot" />
+              <span>{t.heroBadge}</span>
             </div>
 
             <h1>
-              {t.heroTitle}<br />
-              <span className="gradient-text">{t.heroAccent}</span>
+              {t.heroTitleTop} <span className="gradient-text">{t.heroTitleGradient}</span>
             </h1>
 
-            <p>{t.heroText}</p>
+            <p>{t.heroDesc}</p>
 
             <div className="hero-buttons">
-              <a href="#gallery" className="primary-button">
-                {t.create} <span>↗</span>
+              <a href="#editor" className="primary-button">
+                {t.createCta} <span>↗</span>
               </a>
-              <a href="#about" className="secondary-button">
-                {t.discover} ↓
+              <a href="#gallery" className="secondary-button">
+                {t.learnMore} ↓
               </a>
             </div>
 
             <div className="hero-bottom">
               <div className="hero-stat">
-                <strong>50<span>+</span></strong>
-                <small>{t.templates}</small>
+                <strong>
+                  50<span>+</span>
+                </strong>
+                <small>{t.statTemplates}</small>
               </div>
-              <div className="stat-divider"></div>
+              <div className="stat-divider" />
               <div className="hero-stat">
                 <strong>03</strong>
-                <small>{t.languages}</small>
+                <small>{t.statLangs}</small>
               </div>
-              <div className="stat-divider"></div>
+              <div className="stat-divider" />
               <div className="hero-stat">
                 <strong>∞</strong>
-                <small>{t.creativity}</small>
+                <small>{t.statInfinite}</small>
               </div>
             </div>
           </div>
 
           <div className="hero-art">
-            <div className="orbit orbit-one"></div>
-            <div className="orbit orbit-two"></div>
-            <div className="hero-glow"></div>
-
+            <div className="hero-glow" />
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
             <div className="floating-note note-back">
-              <span>JUST FOR YOU</span>
-              <div>✦</div>
+              <span>CARDLY</span>
+              <div>✳</div>
+              <span>STUDIO</span>
             </div>
-
             <div className="floating-note note-front">
               <div className="note-top">
                 <span>CARDLY STUDIO</span>
@@ -313,285 +742,334 @@ function saveCard() {
               <div className="note-center">
                 <div className="note-star">✳</div>
                 <small>A LITTLE MESSAGE</small>
-                <h2>Make<br />someone<br /><i>happy.</i></h2>
-                <span className="note-heart">♡</span>
+                <h2>
+                  Make someone <i>happy.</i>
+                </h2>
+                <div className="note-heart">♡</div>
               </div>
-              <div className="note-bottom">DESIGNED WITH FEELING</div>
+              <div className="note-bottom">
+                <span>DESIGNED WITH FEELING</span>
+              </div>
             </div>
-
-            <div className="floating-caption">YOUR MOMENT. YOUR DESIGN.</div>
+            <div className="floating-caption">{t.floatingCaption}</div>
           </div>
         </section>
 
-        <section className="gallery-section" id="gallery">
+        <section id="gallery" className="gallery-section">
           <div className="section-top">
             <div>
-              <div className="section-label">01 / {t.collection}</div>
-              <h2>{t.find}</h2>
-              <p>{t.choose}</p>
+              <div className="section-label">{t.galleryLabel}</div>
+              <h2>
+                {t.galleryTitle} <span>{t.galleryTitleAccent}</span>
+              </h2>
+              <p>{t.gallerySub}</p>
             </div>
-            <div className="collection-count">EXPLORE / 2026</div>
+            <div className="collection-count">
+              ♥ {favoriteTemplateIds.length} / {TEMPLATES.length}
+            </div>
           </div>
 
           <div className="category-bar">
-            <div className="category-list">
-              {Object.entries(categoryLabels).map(([key, label]) => (
-                <button
-                  key={key}
-                  className={category === key ? "category active" : "category"}
-                  onClick={() => setCategory(key)}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="category-list" role="tablist">
+              <button
+                type="button"
+                className={`category ${galleryFilter === "all" ? "active" : ""}`}
+                onClick={() => setGalleryFilter("all")}
+              >
+                {t.filterAll}
+              </button>
+              <button
+                type="button"
+                className={`category ${galleryFilter === "favorites" ? "active" : ""}`}
+                onClick={() => setGalleryFilter("favorites")}
+              >
+                {t.filterFavorites} ({favoriteTemplateIds.length})
+              </button>
             </div>
-            <span className="results-count">{filteredCards.length} {t.designs}</span>
+            <div className="results-count">{t.resultsCount(visibleTemplates.length)}</div>
           </div>
 
-          <div className="cards-grid">
-            {filteredCards.map((card, index) => (
-              <article className="template-card" key={card.id}>
-                <div className={`template-art ${card.theme}`}>
-                  <div className="art-top">
-                    <span>CARDLY / 0{card.id}</span>
-                    {card.tag && <span className="art-tag">{card.tag}</span>}
-                  </div>
+          {visibleTemplates.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-heart">♡</div>
+              <h3>{t.emptyFavTitle}</h3>
+              <p>{t.emptyFavDesc}</p>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => setGalleryFilter("all")}
+              >
+                {t.emptyFavCta}
+              </button>
+            </div>
+          ) : (
+            <div className="cards-grid">
+              {visibleTemplates.map((tpl) => {
+                const isFav = favoriteTemplateIds.includes(tpl.id);
+                return (
+                  <article
+                    key={tpl.id}
+                    className={`template-card ${isFav ? "is-favorite" : ""}`}
+                  >
+                    <div className={`template-art ${tpl.palette}`}>
+                      <div className="art-top">
+                        <span className="art-tag">{tpl.tag}</span>
+                        <button
+                          type="button"
+                          className={`fav-btn ${isFav ? "active" : ""}`}
+                          aria-pressed={isFav}
+                          aria-label={isFav ? t.favRemove : t.favAdd}
+                          title={isFav ? t.favRemove : t.favAdd}
+                          onClick={(e) => toggleTemplateFavorite(tpl.id, e)}
+                        >
+                          {isFav ? "♥" : "♡"}
+                        </button>
+                      </div>
 
-                  <div className="art-decoration">
-                    <span>{card.emoji}</span>
-                  </div>
+                      <div className="art-decoration">{tpl.symbol}</div>
 
-                  <div className="art-content">
-                    <small>{t.madeFor}</small>
-                    <h3>{t.titles[card.id - 1]}</h3>
-                    <p>{t.messages[card.id - 1]}</p>
-                  </div>
+                      <div className="art-content">
+                        <small>CARDLY · {tpl.number}</small>
+                        <h3>{tpl.greeting[lang] || tpl.greeting.KZ}</h3>
+                        <p>{tpl.message[lang] || tpl.message.KZ}</p>
+                      </div>
+                    </div>
 
-                  <div className="art-bottom">
-                    <span>{t.designed}</span>
-                    <span>✳</span>
-                  </div>
+                    <div className="template-info">
+                      <div>
+                        <span className="template-number">NO. {tpl.number}</span>
+                        <h3>{tpl.title[lang] || tpl.title.KZ}</h3>
+                        <p>{tpl.subtitle[lang] || tpl.subtitle.KZ}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="use-template-btn"
+                        onClick={() => applyTemplateToEditor(tpl)}
+                        title={t.useTemplate}
+                      >
+                        ↗
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section id="editor" className="editor-section">
+          <div className="section-top">
+            <div>
+              <div className="section-label">{t.editorLabel}</div>
+              <h2>{t.editorTitle}</h2>
+            </div>
+          </div>
+
+          <div className="editor-grid">
+            <div className="editor-controls">
+              <label>
+                {t.fieldRecipient}
+                <input
+                  type="text"
+                  value={draft.recipient}
+                  onChange={(e) => setDraft((p) => ({ ...p, recipient: e.target.value }))}
+                />
+              </label>
+
+              <label>
+                {t.fieldGreeting}
+                <input
+                  type="text"
+                  value={draft.greeting}
+                  onChange={(e) => setDraft((p) => ({ ...p, greeting: e.target.value }))}
+                />
+              </label>
+
+              <label>
+                {t.fieldMessage}
+                <textarea
+                  rows={4}
+                  value={draft.message}
+                  onChange={(e) => setDraft((p) => ({ ...p, message: e.target.value }))}
+                />
+              </label>
+
+              <label>
+                {t.fieldSender}
+                <input
+                  type="text"
+                  value={draft.sender}
+                  onChange={(e) => setDraft((p) => ({ ...p, sender: e.target.value }))}
+                />
+              </label>
+
+              <div className="control-row">
+                <span>{t.fieldFont}</span>
+                <div className="chip-group">
+                  {FONTS.map((font) => (
+                    <button
+                      key={font}
+                      type="button"
+                      className={`chip ${draft.font === font ? "active" : ""}`}
+                      onClick={() => setDraft((p) => ({ ...p, font }))}
+                    >
+                      {font}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
-                <div className="template-info">
-                  <div>
-                    <span className="template-number">0{index + 1} / 06</span>
-                    <h3>{t.titles[card.id - 1]}</h3>
-                    <p>{categoryLabels[card.category]}</p>
-                  </div>
-                  <button onClick={() => openEditor(card)} aria-label={t.edit}>↗</button>
+              <div className="control-row">
+                <span>{t.fieldPalette}</span>
+                <div className="chip-group">
+                  {PALETTES.map((palette) => (
+                    <button
+                      key={palette}
+                      type="button"
+                      className={`chip ${draft.palette === palette ? "active" : ""}`}
+                      onClick={() => setDraft((p) => ({ ...p, palette }))}
+                    >
+                      {palette}
+                    </button>
+                  ))}
                 </div>
-              </article>
-            ))}
+              </div>
+
+              <div className="editor-actions">
+                <button type="button" className="primary-button" onClick={handleSaveCard}>
+                  {t.saveCard}
+                </button>
+                <button type="button" className="ghost-btn" onClick={handleDownloadPng}>
+                  {t.downloadPng}
+                </button>
+                <button type="button" className="ghost-btn" onClick={handleShareCard}>
+                  {t.shareCard}
+                </button>
+              </div>
+            </div>
+
+            <div className="editor-preview-wrap">
+              <div
+                ref={previewRef}
+                className={`template-art preview-card ${draft.palette} font-${draft.font}`}
+              >
+                <div className="art-top">
+                  <span className="art-tag">{draft.tag || activeTemplate.tag}</span>
+                  <span>{draft.recipient ? `${t.fieldRecipient}: ${draft.recipient}` : "CARDLY"}</span>
+                </div>
+                <div className="art-decoration">{draft.symbol || activeTemplate.symbol}</div>
+                <div className="art-content">
+                  <small>{draft.sender ? `${t.fieldSender}: ${draft.sender}` : "CARDLY STUDIO"}</small>
+                  <h3>{draft.greeting}</h3>
+                  <p>{draft.message}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
-<section className="my-cards-section" id="my-cards">
-  <div className="section-label">02 / MY COLLECTION</div>
 
-  <h2>
-    {language === "KZ" ? "Менің карталарым" :
-     language === "RU" ? "Мои открытки" : "My Cards"}
-  </h2>
+        <section id="my-cards" className="my-cards-section">
+          <div className="section-top">
+            <div>
+              <div className="section-label">{t.myCardsLabel}</div>
+              <h2>{t.myCardsTitle}</h2>
+            </div>
 
-  <p>
-    {language === "KZ" ? "Өзің жасаған ерекше ашықхаттар жинағы." :
-     language === "RU" ? "Коллекция созданных тобой открыток." :
-     "Your personal collection of greeting cards."}
-  </p>
-
-  {myCards.length === 0 ? (
-    <div className="empty-cards">
-      <span>✦</span>
-      <h3>
-        {language === "KZ" ? "Әзірге карталар жоқ" :
-         language === "RU" ? "Пока открыток нет" :
-         "No cards yet"}
-      </h3>
-      <p>
-        {language === "KZ" ? "Галереядан шаблон таңдап, алғашқы ашықхатыңды жаса." :
-         language === "RU" ? "Выбери шаблон в галерее и создай свою первую открытку." :
-         "Choose a template from the gallery and create your first card."}
-      </p>
-      <a href="#gallery" className="primary-button">
-        {t.create} ↗
-      </a>
-    </div>
-  ) : (
-    <div className="my-cards-grid">
-      {myCards.map((card) => (
-        <article className="my-card" key={card.id}>
-          <div className="my-card-emoji">{card.emoji}</div>
-
-          <h3>{card.name || "CARDLY"}</h3>
-          <p>{card.message}</p>
-          <small>{card.sender}</small>
-
-          <div className="my-card-actions">
-            <button onClick={() => {
-              const template = cards.find(
-                item => item.id === card.templateId
-              );
-
-              if (template) {
-                setSelected(template);
-                setName(card.name);
-                setMessage(card.message);
-                setSender(card.sender);
-              }
-            }}>
-              {language === "KZ" ? "Өңдеу" :
-               language === "RU" ? "Изменить" : "Edit"}
-            </button>
-
-            <button onClick={() => {
-              const updated = myCards.filter(
-                item => item.id !== card.id
-              );
-
-              setMyCards(updated);
-              localStorage.setItem(
-                "cardly-my-cards",
-                JSON.stringify(updated)
-              );
-            }}>
-              {language === "KZ" ? "Өшіру" :
-               language === "RU" ? "Удалить" : "Delete"}
-            </button>
+            <div className="category-list">
+              <button
+                type="button"
+                className={`category ${myCardsFilter === "all" ? "active" : ""}`}
+                onClick={() => setMyCardsFilter("all")}
+              >
+                {t.myCardsFilterAll} ({savedCards.length})
+              </button>
+              <button
+                type="button"
+                className={`category ${myCardsFilter === "favorites" ? "active" : ""}`}
+                onClick={() => setMyCardsFilter("favorites")}
+              >
+                {t.myCardsFilterFav} ({favoriteCardIds.length})
+              </button>
+            </div>
           </div>
-        </article>
-      ))}
-    </div>
-  )}
-</section>
-        <section className="about-section" id="about">
-          <div className="about-decoration">✳</div>
-          <div className="about-content">
-            <div className="section-label">02 / {t.about}</div>
-            <h2>{t.aboutTitle}<br /><span>{t.aboutSubtitle}</span></h2>
-          </div>
-          <p>{t.aboutText}</p>
+
+          {visibleSavedCards.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-heart">♡</div>
+              <p>
+                {myCardsFilter === "favorites" ? t.myCardsFavEmpty : t.myCardsEmpty}
+              </p>
+            </div>
+          ) : (
+            <div className="cards-grid">
+              {visibleSavedCards.map((card) => {
+                const isCardFav = favoriteCardIds.includes(card.id);
+                return (
+                  <article
+                    key={card.id}
+                    className={`template-card ${isCardFav ? "is-favorite" : ""}`}
+                  >
+                    <div className={`template-art ${card.palette} font-${card.font || "editorial"}`}>
+                      <div className="art-top">
+                        <span className="art-tag">{card.tag || "CUSTOM"}</span>
+                        <button
+                          type="button"
+                          className={`fav-btn ${isCardFav ? "active" : ""}`}
+                          aria-pressed={isCardFav}
+                          aria-label={isCardFav ? t.favRemove : t.favAdd}
+                          title={isCardFav ? t.favRemove : t.favAdd}
+                          onClick={(e) => toggleCardFavorite(card.id, e)}
+                        >
+                          {isCardFav ? "♥" : "♡"}
+                        </button>
+                      </div>
+
+                      <div className="art-decoration">{card.symbol || "✦"}</div>
+
+                      <div className="art-content">
+                        <small>{card.recipient || card.sender || "CARDLY"}</small>
+                        <h3>{card.greeting}</h3>
+                        <p>{card.message}</p>
+                      </div>
+                    </div>
+
+                    <div className="template-info card-actions-row">
+                      <div>
+                        <h3>{card.greeting}</h3>
+                        <p>{card.sender || "CARDLY"}</p>
+                      </div>
+                      <div className="mini-actions">
+                        <button
+                          type="button"
+                          className="ghost-btn small"
+                          onClick={() => handleOpenSavedCard(card)}
+                        >
+                          {t.openInEditor}
+                        </button>
+                        <button
+                          type="button"
+                          className="ghost-btn small danger"
+                          onClick={() => handleDeleteSavedCard(card.id)}
+                        >
+                          {t.deleteCard}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section id="about" className="about-section">
+          <div className="section-label">{t.navAbout}</div>
+          <h2>{t.aboutTitle}</h2>
+          <p>{t.aboutDesc}</p>
         </section>
       </main>
 
-      <footer>
-        <a href="#" className="logo">
-          <span className="logo-icon">✳</span> CARDLY<span className="logo-dot">.</span>
-        </a>
-        <p>{t.footer} · 2026</p>
-        <span>© CARDLY STUDIO</span>
-      </footer>
-
-      {selected && (
-        <div className="modal-overlay" onClick={() => setSelected(null)}>
-          <div className="editor-modal" onClick={e => e.stopPropagation()}>
-            <button className="close-modal" onClick={() => setSelected(null)}>×</button>
-
-            <div className="editor-heading">
-              <div className="section-label">CARDLY / CREATIVE STUDIO</div>
-              <h2>{t.editorTitle}</h2>
-              <p>{t.editorText}</p>
-            </div>
-
-            <div className="editor-layout">
-              <div
-                ref={previewRef}
-                className={`editor-preview ${selected.theme}`}
-                style={{
-                  background: palettes[palette].background,
-                  color: palettes[palette].color,
-                  textAlign,
-                  alignItems: textAlign === "left" ? "flex-start" : textAlign === "right" ? "flex-end" : "center"
-                }}
-              >
-                <div className="preview-top">CARDLY / PERSONAL EDITION</div>
-                <div className="preview-emoji">{selected.emoji}</div>
-                <small>{t.for}</small>
-                <h3 style={{ fontFamily: fontStyle, fontSize: `${Math.round(textSize * 2.2)}px`, textAlign }}>{name || t.dear}</h3>
-                <p style={{ fontFamily: fontStyle, fontSize: `${textSize}px`, textAlign }}>{message}</p>
-                <div className="preview-sender">{sender}</div>
-                <div className="preview-bottom">{t.designed} ✳</div>
-              </div>
-
-              <div className="editor-fields">
-                <label>01 / {t.recipient}</label>
-                <input
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder={t.recipientPlaceholder}
-                />
-
-                <label>02 / {t.message}</label>
-                <textarea
-                  value={message}
-                  onChange={e => setMessage(e.target.value)}
-                  rows="5"
-                  placeholder={t.messagePlaceholder}
-                />
-
-                <label>03 / {t.sender}</label>
-                <input
-                  value={sender}
-                  onChange={e => setSender(e.target.value)}
-                  placeholder={t.senderPlaceholder}
-                />
-
-                <div className="design-controls">
-                  <div className="design-controls-title">{t.designOptions}</div>
-                  <label>{t.colorLabel}</label>
-                  <div className="palette-options">
-                    {Object.entries(palettes).map(([key, value]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className={`palette-swatch ${palette === key ? "active" : ""}`}
-                        style={{ background: value.background }}
-                        onClick={() => setPalette(key)}
-                        aria-label={t[`palette${key.charAt(0).toUpperCase()}${key.slice(1)}`]}
-                        title={t[`palette${key.charAt(0).toUpperCase()}${key.slice(1)}`]}
-                      />
-                    ))}
-                  </div>
-
-                  <label htmlFor="card-font">{t.fontLabel}</label>
-                  <select id="card-font" className="design-select" value={fontStyle} onChange={e => setFontStyle(e.target.value)}>
-                    <option value="Georgia, serif">Elegant Serif</option>
-                    <option value="Inter, Segoe UI, sans-serif">Modern Sans</option>
-                    <option value="Courier New, monospace">Typewriter</option>
-                    <option value="cursive">Handwritten</option>
-                  </select>
-
-                  <div className="size-control">
-                    <label htmlFor="card-size">{t.sizeLabel}: {textSize}px</label>
-                    <input id="card-size" type="range" min="10" max="24" value={textSize} onChange={e => setTextSize(Number(e.target.value))} />
-                  </div>
-
-                  <label>{t.alignLabel}</label>
-                  <div className="alignment-options">
-                    <button type="button" className={textAlign === "left" ? "active" : ""} onClick={() => setTextAlign("left")}>{t.alignLeft}</button>
-                    <button type="button" className={textAlign === "center" ? "active" : ""} onClick={() => setTextAlign("center")}>{t.alignCenter}</button>
-                    <button type="button" className={textAlign === "right" ? "active" : ""} onClick={() => setTextAlign("right")}>{t.alignRight}</button>
-                  </div>
-                </div>
-
-                <button className="primary-button editor-share" onClick={downloadCard}>
-                  {t.download} <span>↓</span>
-                </button>
-                <button className="primary-button editor-share" onClick={shareCard}>
-                  {t.share} <span>↗</span>
-                </button>
-                <button className="primary-button editor-share" onClick={saveCard}>
-  ✦ Менің карталарыма сақтау
-</button>
-                <button className="editor-cancel" onClick={() => setSelected(null)}>
-                  {t.close}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }
-
-export default App;
